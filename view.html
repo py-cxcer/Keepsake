@@ -183,6 +183,7 @@
     <div class="action-toolbar">
       <button type="button" id="btn-replay" class="btn btn-outline" style="display: none;">REPLAY TELETYPE</button>
       <button type="button" id="btn-reset" class="btn btn-outline">RE-FOLD / RESET</button>
+      <button type="button" id="btn-save-image" class="btn btn-outline btn-save-image"><span class="save-image-icon">⬇</span> SAVE AS IMAGE</button>
       <button type="button" id="btn-print" class="btn btn-solid">PRINT / SAVE</button>
       <a href="create.html" class="btn btn-outline">CREATE NEW ARTIFACT</a>
     </div>
@@ -194,6 +195,7 @@
     import { renderTelegram } from './src/formats/telegram.js';
     import { renderJukebox } from './src/formats/jukebox.js';
     import { renderVinyl } from './src/formats/vinyl.js';
+    import { saveArtifactAsImage } from './src/components/save-image.js';
 
     const urlParams = new URLSearchParams(window.location.search);
     let activeFormat = urlParams.get('format') || 'receipt';
@@ -448,6 +450,61 @@
     // Print button
     document.getElementById('btn-print').addEventListener('click', () => {
       window.print();
+    });
+
+    // Save as Image button
+    const btnSaveImage = document.getElementById('btn-save-image');
+    btnSaveImage.addEventListener('click', async () => {
+      if (btnSaveImage.disabled) return;
+      btnSaveImage.disabled = true;
+      const originalHtml = btnSaveImage.innerHTML;
+      btnSaveImage.innerHTML = `<span class="save-image-icon save-image-spinner">◌</span> CAPTURING…`;
+      btnSaveImage.style.opacity = '0.7';
+
+      try {
+        // Determine the capture target element
+        let captureTarget = null;
+        const filenameMap = {
+          receipt: 'keepsake-receipt.png',
+          ticket: 'keepsake-ticket.png',
+          telegram: 'keepsake-telegram.png',
+          jukebox: 'keepsake-jukebox.png',
+          vinyl: 'keepsake-vinyl.png',
+          combined: 'keepsake-music.png'
+        };
+
+        if (activeFormat === 'combined') {
+          captureTarget = mount.querySelector('.combined-music-stage');
+        } else {
+          // Get the first paper element (tearable container or plain paper)
+          captureTarget = mount.querySelector('.tearable-paper-container')
+            || mount.querySelector('.vinyl-interactive-container')
+            || mount.querySelector('.paper');
+        }
+
+        if (!captureTarget) {
+          throw new Error('No artifact found to capture');
+        }
+
+        // For combined view, use transparent bg; otherwise paper-bg
+        const bgColor = activeFormat === 'combined' ? '#f3f2ee' : '#fdfdfc';
+
+        await saveArtifactAsImage(captureTarget, filenameMap[activeFormat] || 'keepsake-artifact.png', {
+          backgroundColor: bgColor
+        });
+      } catch (err) {
+        console.error('Save as Image failed:', err);
+        btnSaveImage.innerHTML = `<span class="save-image-icon">✕</span> FAILED`;
+        setTimeout(() => {
+          btnSaveImage.innerHTML = originalHtml;
+        }, 2000);
+      } finally {
+        btnSaveImage.disabled = false;
+        btnSaveImage.style.opacity = '';
+        if (!btnSaveImage.innerHTML.includes('FAILED')) {
+          btnSaveImage.innerHTML = originalHtml;
+        }
+      }
     });
 
     // Initial load: render custom payload if present in URL query, otherwise default example

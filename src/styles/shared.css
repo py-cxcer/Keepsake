@@ -773,6 +773,47 @@ body::before {
 }
 
 /* ==========================================================================
+   Save-as-Image Button Styles
+   ========================================================================== */
+
+.btn-save-image {
+  gap: 0.4rem;
+  font-size: 0.775rem;
+  letter-spacing: 0.18em;
+  padding: 0.7rem 1.25rem;
+  border-style: dashed;
+  border-color: var(--border-field);
+  transition: all 0.2s ease;
+}
+
+.btn-save-image:hover {
+  border-color: var(--ink-black);
+  border-style: solid;
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.btn-save-image:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.save-image-icon {
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+@keyframes saveImageSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.save-image-spinner {
+  animation: saveImageSpin 0.8s linear infinite;
+}
+
+/* ==========================================================================
    Mobile-Only Responsive Layout Reflow & Fit (< 640px)
    ========================================================================== */
 
