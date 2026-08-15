@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keepsake - Craft Paper Artifact</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="src/styles/shared.css">
+  <style>
+    .page-layout {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .editor-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      position: relative;
+      padding: 0.5rem 0;
+    }
+
+    /* In-place Editable Text Styling on Paper */
+    [contenteditable="true"] {
+      outline: none;
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: text;
+      border-radius: 1px;
+      padding: 1px 4px;
+      margin: -1px -4px;
+      border-bottom: 1px dashed rgba(24, 24, 27, 0.25);
+    }
+
+    [contenteditable="true"]:hover {
+      background-color: rgba(201, 24, 24, 0.06);
+      border-bottom-color: var(--stamp-red);
+    }
+
+    [contenteditable="true"]:focus {
+      background-color: rgba(201, 24, 24, 0.09);
+      border-bottom-color: var(--stamp-red);
+      box-shadow: 0 1px 0 0 var(--stamp-red);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 1.5rem;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .edit-hint {
+      font-family: var(--font-typewriter);
+      font-size: 0.775rem;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      text-align: center;
+    }
+
+    .btn-delete-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      background: transparent;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      color: var(--ink-faint);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      line-height: 1;
+      cursor: pointer;
+      margin-left: 6px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .tabular-row:hover .btn-delete-row {
+      opacity: 1;
+    }
+
+    .btn-delete-row:hover {
+      opacity: 1;
+      border-color: var(--stamp-red);
+      color: var(--stamp-red);
+      background: rgba(201, 24, 24, 0.08);
+    }
+
+    .share-card {
+      display: none;
+      width: 100%;
+      max-width: 580px;
+      background: #111113;
+      color: #faf9f5;
+      padding: 1.5rem;
+      border: 1px solid #27272a;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      margin-top: 1rem;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    .share-link-input {
+      width: 100%;
+      background: #1e1e22;
+      border: 1px solid #3f3f46;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 0.65rem 0.85rem;
+      margin: 0.85rem 0 1rem;
+      outline: none;
+      user-select: all;
+    }
+
+    .share-link-input:focus {
+      border-color: #fff;
+    }
+
+    /* Builder-mode Secret Badges */
+    .secret-builder-badge {
+      display: block;
+      font-family: var(--font-typewriter);
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--stamp-red);
+      border-bottom: 1px dashed var(--stamp-red);
+      padding-bottom: 0.25rem;
+      margin-bottom: 0.45rem;
+      user-select: none;
+    }
+
+    /* Print styling */
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+
+      .site-nav-bar,
+      .format-tabs-row,
+      .editor-toolbar,
+      .share-card,
+      .btn-delete-row,
+      .secret-builder-badge,
+      .edit-hint {
+        display: none !important;
+      }
+
+      .page-layout {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .paper {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-nav-bar">
+    <a href="index.html" class="nav-brand" aria-label="Keepsake Home">
+      <svg class="keepsake-logo" width="146" height="32" viewBox="0 0 146 32" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+        <rect x="1" y="1" width="144" height="30" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+        <rect x="4" y="4" width="138" height="24" rx="1" stroke="currentColor" stroke-width="0.75" stroke-dasharray="2.5 2.5" opacity="0.45" />
+        <text x="12.5" y="20.5" font-family="'Courier Prime', monospace" font-size="10" font-weight="700" fill="var(--stamp-red, #c91818)" text-anchor="middle">★</text>
+        <text x="133.5" y="20.5" font-family="'Courier Prime', monospace" font-size="10" font-weight="700" fill="var(--stamp-red, #c91818)" text-anchor="middle">★</text>
+        <text x="73" y="21" font-family="'Barlow Condensed', 'Bebas Neue', sans-serif" font-weight="800" font-size="16" letter-spacing="0.26em" fill="currentColor" text-anchor="middle">KEEPSAKE</text>
+        <circle cx="1" cy="16" r="2.5" fill="var(--bg-page, #f3f2ee)" stroke="currentColor" stroke-width="1" />
+        <circle cx="145" cy="16" r="2.5" fill="var(--bg-page, #f3f2ee)" stroke="currentColor" stroke-width="1" />
+      </svg>
+    </a>
+    <nav class="nav-links-row">
+      <a href="index.html" class="nav-item">HOME</a>
+      <a href="create.html" class="nav-item active">CREATE</a>
+      <a href="view.html" class="nav-item">VIEW</a>
+    </nav>
+  </header>
+
+  <main class="page-layout">
+    <div style="text-align: center; margin-top: 1rem;">
+      <h1 class="hero-title" style="font-size: clamp(2.5rem, 5.5vw, 4rem); margin: 0.5rem 0 0.25rem;">
+        <span class="title-line-black">CRAFT YOUR</span>
+        <span class="title-line-red">PAPER ARTIFACT</span>
+      </h1>
+      <p class="edit-hint">✦ CLICK DIRECTLY ON ANY TEXT ON THE PAPER TO EDIT IN-PLACE ✦</p>
+    </div>
+
+    <!-- Format Switcher -->
+    <div class="format-tabs-row" style="justify-content: center;">
+      <button type="button" class="format-tab active" data-format="receipt">01. RECEIPT</button>
+      <button type="button" class="format-tab" data-format="ticket">02. TICKET</button>
+      <button type="button" class="format-tab" data-format="telegram">03. TELEGRAM</button>
+      <button type="button" class="format-tab" data-format="combined">04. MUSIC</button>
+    </div>
+
+    <!-- Direct Tactile Paper Editing Stage (No form inputs!) -->
+    <div class="editor-stage">
+      <div id="paper-mount"></div>
+
+      <!-- Vinyl Track Link Accessory Bar -->
+      <div id="vinyl-track-bar"
+        style="display: none; width: 100%; max-width: 480px; margin-top: 1.25rem; padding: 0.85rem 1rem; background: rgba(0, 0, 0, 0.03); border: 1px dashed var(--border-field);">
+        <label for="vinyl-track-input" class="mono bold"
+          style="display: block; font-size: 0.65rem; letter-spacing: 0.12em; color: var(--stamp-red); margin-bottom: 0.35rem;">
+          ♫ OPTIONAL: ATTACH SPOTIFY / YOUTUBE TRACK URL
+        </label>
+        <input type="url" id="vinyl-track-input" class="share-link-input"
+          style="background: #fff; color: #111; border-color: var(--border-field); margin: 0 0 0.25rem 0;"
+          placeholder="https://open.spotify.com/track/... or https://youtu.be/...">
+        <div id="vinyl-track-error" class="mono"
+          style="display: none; font-size: 0.65rem; color: var(--stamp-red); margin-top: 0.25rem;">
+          ⚠ Please enter a valid Spotify (spotify.com) or YouTube (youtube.com / youtu.be) URL, or leave blank.
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Toolbar -->
+    <div class="editor-toolbar">
+      <button type="button" id="btn-add-item" class="btn btn-outline" style="flex: 1;">+ ADD LINE ITEM</button>
+      <button type="button" id="btn-generate-link" class="btn btn-solid" style="flex: 2;">GENERATE SHARE LINK</button>
+    </div>
+
+    <!-- Share Link Modal / Notification Card -->
+    <div id="share-card" class="share-card">
+      <div class="header-sans" style="font-size: 1.25rem; color: #fff;">✦ ARTIFACT READY TO SHARE</div>
+      <div class="mono" style="font-size: 0.725rem; color: #a1a1aa; margin-top: 0.25rem;">
+        Your custom paper keepsake has been encoded into this shareable link.
+      </div>
+
+      <input type="text" id="share-url-output" class="share-link-input" readonly>
+
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <button type="button" id="btn-copy-link" class="btn btn-solid"
+          style="background: #fff; color: #000; flex: 1;">COPY LINK</button>
+        <a href="#" id="btn-open-link" class="btn btn-outline" style="border-color: #52525b; color: #fff; flex: 1;"
+          target="_blank">OPEN ARTIFACT ↗</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderReceipt } from './src/formats/receipt.js';
+    import { renderTicket } from './src/formats/ticket.js';
+    import { renderTelegram } from './src/formats/telegram.js';
+    import { renderJukebox } from './src/formats/jukebox.js';
+    import { renderVinyl } from './src/formats/vinyl.js';
+
+    let activeFormat = 'receipt';
+    const mount = document.getElementById('paper-mount');
+    const btnAddItem = document.getElementById('btn-add-item');
+    const btnGenerate = document.getElementById('btn-generate-link');
+    const shareCard = document.getElementById('share-card');
+    const shareUrlInput = document.getElementById('share-url-output');
+    const btnCopy = document.getElementById('btn-copy-link');
+    const btnOpen = document.getElementById('btn-open-link');
+
+    // Unicode safe Base64 encoder
+    function encodePayload(obj) {
+      const jsonStr = JSON.stringify(obj);
+      return btoa(unescape(encodeURIComponent(jsonStr)));
+    }
+
+    // Default Seed Data (Dhaka Themed)
+    const defaultData = {
+      receipt: {
+        id: 'DHK-1971-0815',
+        header: {
+          title: 'PURAN DHAKA CHATPATI HOUSE',
+          subtitle: 'MEMORY & MOMENT REGISTER',
+          address: 'Old Dhaka, Nawabpur Road\nDhaka-1100, Bangladesh',
+          date: '15 NOVEMBER 2024',
+          time: 'Maghrib – Esha'
+        },
+        rows: [
+          { label: 'Fuchka by the lake', value: 'Priceless' },
+          { label: 'Rickshaw ride in the rain', value: 'Priceless' },
+          { label: 'Adda over cha at Dhaka University', value: 'Priceless' },
+          { label: 'Getting stuck in Dhaka traffic together', value: 'Priceless' }
+        ],
+        footer: {
+          total: 'Priceless',
+          note: 'Thank you for sharing the warmth of Old Dhaka with me.\nNo refunds on cherished memories.'
+        },
+        tearReveal: {
+          label: 'TEAR HERE FOR A SECRET',
+          hiddenContent: '★ SECRET NOTE ★\nChol, kal abar dekha hobe? Same jaigay, same shomoy.'
+        }
+      },
+      ticket: {
+        id: 'DHK-METRO-07',
+        header: {
+          eventTitle: 'ONE-WAY TICKET TO A DATE',
+          org: 'DHAKA METRO ROMANCE LINE'
+        },
+        fields: {
+          passenger: 'XXXX',
+          from: 'XXXX',
+          to: 'XXXX',
+          date: 'TONIGHT',
+          time: '7:30 PM',
+          seat: 'Window seat, obviously',
+          gate: 'Gulshan 2 Circle',
+          flight: 'CNG-88',
+          fare: 'COMPLIMENTARY'
+        },
+        stub: {
+          label: 'TEAR TO ACCEPT THE RIDE',
+          perforationOrientation: 'vertical',
+          confirmationMessage: '✓ DATE ACCEPTED: SEE YOU AT GULSHAN 2!'
+        }
+      },
+      telegram: {
+        id: 'TEL-DHAKA-1952',
+        fields: {
+          service: 'DHAKA TELEGRAPH & POSTAL SERVICE',
+          origin: 'OLD DHAKA STATION #7',
+          date: '15-NOV-2024',
+          to: 'XXX - DHANMONDI 27, DHAKA',
+          from: 'SAMIR'
+        },
+        body: 'MISS YOUR VOICE STOP COME OVER FOR CHA STOP BRING JOLPAI ACHAR STOP WILL BE WAITING AT THE ROOFTOP STOP',
+        pullTab: {
+          label: 'TEAR CIPHER SEAL',
+          hiddenContent: '★ DECODED CIPHER ★\nI saved the last slice of bakarkhani just for you.'
+        }
+      },
+      jukebox: {
+        id: 'JUK-B7',
+        code: 'B-7',
+        artist: 'ARNOB',
+        title: 'SHE JE BOSHE ACHHE',
+        side: 'A-SIDE • 45 RPM • HI-FI',
+        dedication: {
+          label: 'TEAR FOR DEDICATION',
+          hiddenContent: '★ DEDICATION ★\nFor that rainy evening in Dhanmondi when this song was playing on your earphones.'
+        }
+      },
+      vinyl: {
+        id: 'VINYL-45-DHK',
+        artist: 'ARNOB',
+        songTitle: 'SHE JE BOSHE ACHHE',
+        catalog: 'DHK-45-RPM',
+        side: 'SIDE A • 45 RPM',
+        company: 'DHAKA GRAMOPHONE RECORDS',
+        trackUrl: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
+        hiddenMessage: '★ HIDDEN TRACK NOTE ★\nDedicated to the quiet tea stalls of Dhanmondi Lake at sunset.'
+      }
+    };
+
+    function isValidTrackUrl(url) {
+      if (!url || !url.trim()) return true; // Optional field
+      const clean = url.trim().toLowerCase();
+      const isUrl = clean.startsWith('http://') || clean.startsWith('https://');
+      const isMusicService = clean.includes('spotify.com') || clean.includes('youtube.com') || clean.includes('youtu.be');
+      return isUrl && isMusicService;
+    }
+
+    function renderPaperEditor(format) {
+      activeFormat = format;
+      mount.innerHTML = '';
+      shareCard.style.display = 'none';
+
+      // Update tabs
+      document.querySelectorAll('.format-tab, .format-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.format === format);
+      });
+
+      btnAddItem.style.display = format === 'receipt' ? 'inline-flex' : 'none';
+
+      // Toggle Vinyl Track Link bar
+      const vinylTrackBar = document.getElementById('vinyl-track-bar');
+      const vinylTrackInput = document.getElementById('vinyl-track-input');
+      const vinylTrackError = document.getElementById('vinyl-track-error');
+      if (vinylTrackBar) {
+        vinylTrackBar.style.display = format === 'combined' ? 'block' : 'none';
+        if (vinylTrackError) vinylTrackError.style.display = 'none';
+      }
+      if (format === 'combined' && vinylTrackInput && !vinylTrackInput.value) {
+        vinylTrackInput.value = defaultData.vinyl.trackUrl || '';
+      }
+
+      if (format === 'receipt') {
+        const paperEl = renderReceipt(defaultData.receipt, { showGrip: false });
+        makePaperEditable(paperEl, 'receipt');
+        mount.appendChild(paperEl);
+      } else if (format === 'ticket') {
+        const paperEl = renderTicket(defaultData.ticket, { showGrip: false });
+        makePaperEditable(paperEl, 'ticket');
+        mount.appendChild(paperEl);
+      } else if (format === 'telegram') {
+        const paperEl = renderTelegram(defaultData.telegram, { animate: false, showGrip: false });
+        makePaperEditable(paperEl, 'telegram');
+        mount.appendChild(paperEl);
+      } else if (format === 'combined') {
+        const combinedStage = document.createElement('div');
+        combinedStage.className = 'combined-music-stage';
+
+        const jukeboxEl = renderJukebox(defaultData.jukebox, { showGrip: false });
+        const vinylEl = renderVinyl(defaultData.vinyl, { showGrip: false });
+
+        makePaperEditable(jukeboxEl, 'jukebox');
+        makePaperEditable(vinylEl, 'vinyl');
+
+        combinedStage.appendChild(jukeboxEl);
+        combinedStage.appendChild(vinylEl);
+        mount.appendChild(combinedStage);
+      }
+    }
+
+    function makePaperEditable(paperEl, format) {
+      if (format === 'receipt') {
+        // 1. Title
+        const titleEl = paperEl.querySelector('h2.header-sans');
+        if (titleEl) titleEl.contentEditable = 'true';
+
+        // 2. Subtitle, Address, Date/Time
+        const headerDiv = paperEl.querySelector('.text-center');
+        if (headerDiv) {
+          headerDiv.querySelectorAll('.mono').forEach(el => {
+            el.contentEditable = 'true';
+          });
+        }
+
+        // 3. Tabular Row items & prices
+        paperEl.querySelectorAll('.tabular-label, .tabular-value').forEach(el => {
+          el.contentEditable = 'true';
+        });
+
+        // 4. Item row delete buttons
+        paperEl.querySelectorAll('.tabular-row').forEach(row => {
+          if (!row.classList.contains('bold') && !row.querySelector('.btn-delete-row')) {
+            const btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'btn-delete-row';
+            btnDel.textContent = '×';
+            btnDel.title = 'Remove item line';
+            btnDel.onclick = (e) => {
+              e.stopPropagation();
+              row.remove();
+            };
+            row.appendChild(btnDel);
+          }
+        });
+
+        // 5. Total
+        const totalEl = paperEl.querySelector('.tabular-row.bold .tabular-value');
+        if (totalEl) totalEl.contentEditable = 'true';
+
+        // 6. Footer Note
+        const noteEl = paperEl.querySelector('.receipt-tear-slip > .mono');
+        if (noteEl) noteEl.contentEditable = 'true';
+
+        // 7. Secret Reveal Content (Visible in editor with indicator!)
+        const revealContainer = paperEl.querySelector('.receipt-reveal-content');
+        if (revealContainer) {
+          revealContainer.style.display = 'block';
+          if (!revealContainer.querySelector('.secret-builder-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'secret-builder-badge';
+            badge.textContent = '★ SECRET NOTE (HIDDEN UNTIL TORN) ★';
+            revealContainer.insertBefore(badge, revealContainer.firstChild);
+          }
+          const secretText = revealContainer.querySelector('.mono');
+          if (secretText) secretText.contentEditable = 'true';
+        }
+
+      } else if (format === 'ticket') {
+        // 1. Organization & Event Title
+        const orgEl = paperEl.querySelector('.paper-piece--primary .mono.bold');
+        if (orgEl) orgEl.contentEditable = 'true';
+
+        const eventTitleEl = paperEl.querySelector('.paper-piece--primary .header-sans');
+        if (eventTitleEl) eventTitleEl.contentEditable = 'true';
+
+        // 2. Flight Code
+        const flightEl = paperEl.querySelectorAll('.header-sans')[1];
+        if (flightEl) flightEl.contentEditable = 'true';
+
+        // 3. Passenger, From, To
+        const grid1 = paperEl.querySelector('div[style*="grid-template-columns: 1.8fr 1.1fr 1.1fr"]');
+        if (grid1) {
+          grid1.querySelectorAll('.header-sans').forEach(el => {
+            el.contentEditable = 'true';
+          });
+        }
+
+        // 4. Date, Time, Gate/Seat, Fare
+        const grid2 = paperEl.querySelector('div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"]');
+        if (grid2) {
+          grid2.querySelectorAll('.mono.bold:not([style*="font-size: 0.575rem"]), .header-sans').forEach(el => {
+            el.contentEditable = 'true';
+          });
+        }
+
+        // 5. Stub Confirmation Note (Visible in editor with indicator!)
+        const stubConfirm = paperEl.querySelector('.ticket-confirm-tag');
+        if (stubConfirm) {
+          stubConfirm.style.display = 'block';
+          if (!stubConfirm.querySelector('.secret-builder-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'secret-builder-badge';
+            badge.style.fontSize = '0.55rem';
+            badge.textContent = '★ STUB CONFIRMATION (REVEALED ON TEAR) ★';
+            stubConfirm.insertBefore(badge, stubConfirm.firstChild);
+          }
+          const confirmText = stubConfirm.querySelector('.mono');
+          if (confirmText) confirmText.contentEditable = 'true';
+        }
+
+      } else if (format === 'telegram') {
+        // 1. Service Letterhead Title
+        const serviceEl = paperEl.querySelector('div[style*="border: 2px solid"] .header-sans');
+        if (serviceEl) serviceEl.contentEditable = 'true';
+
+        // 2. Origin Station & Filed Date
+        const originGrid = paperEl.querySelector('div[style*="grid-template-columns: 1fr 1fr"]');
+        if (originGrid) {
+          originGrid.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])').forEach(el => {
+            el.contentEditable = 'true';
+          });
+        }
+
+        // 3. Recipient Address
+        const toBlock = paperEl.querySelector('div[style*="margin-bottom: 0.75rem"] .mono:nth-child(2)');
+        if (toBlock) toBlock.contentEditable = 'true';
+
+        // 4. Message Body
+        const messageText = paperEl.querySelector('.telegram-message-box div');
+        if (messageText) messageText.contentEditable = 'true';
+
+        // 5. Sender Signature
+        const senderLine = paperEl.querySelector('div[style*="justify-content: space-between"] .mono.bold');
+        if (senderLine) senderLine.contentEditable = 'true';
+
+        // 6. Cipher Pull-Tab Secret (Visible in editor with indicator!)
+        const cipherBox = paperEl.querySelector('.telegram-hidden-cipher');
+        if (cipherBox) {
+          cipherBox.style.display = 'block';
+          if (!cipherBox.querySelector('.secret-builder-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'secret-builder-badge';
+            badge.textContent = '★ CIPHER SECRET (HIDDEN UNTIL TORN) ★';
+            cipherBox.insertBefore(badge, cipherBox.firstChild);
+          }
+          const cipherText = cipherBox.querySelector('.mono');
+          if (cipherText) cipherText.contentEditable = 'true';
+        }
+      } else if (format === 'jukebox') {
+        // 1. Track Code (B-7)
+        const codeEl = paperEl.querySelector('.paper-piece--primary span[style*="font-size: 2.75rem"]')
+          || paperEl.querySelector('span[style*="font-size: 2.75rem"]');
+        if (codeEl) codeEl.contentEditable = 'true';
+
+        // 2. Artist Name
+        const artistEl = paperEl.querySelector('h3.header-sans');
+        if (artistEl) artistEl.contentEditable = 'true';
+
+        // 3. Side / RPM Info
+        const sideEl = paperEl.querySelector('span[style*="letter-spacing: 0.12em"]');
+        if (sideEl) sideEl.contentEditable = 'true';
+
+        // 4. Song Title
+        const titleEl = paperEl.querySelector('div[style*="font-size: 1.15rem"]');
+        if (titleEl) titleEl.contentEditable = 'true';
+
+        // 5. Dedication Secret Content (Visible in editor with indicator!)
+        const dedicationBox = paperEl.querySelector('.jukebox-dedication-content');
+        if (dedicationBox) {
+          dedicationBox.style.display = 'block';
+          if (!dedicationBox.querySelector('.secret-builder-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'secret-builder-badge';
+            badge.textContent = '★ DEDICATION (HIDDEN UNTIL TORN) ★';
+            dedicationBox.insertBefore(badge, dedicationBox.firstChild);
+          }
+          const dedicationText = dedicationBox.querySelector('.mono');
+          if (dedicationText) dedicationText.contentEditable = 'true';
+        }
+      } else if (format === 'vinyl') {
+        // 1. Company Name
+        const companyEl = paperEl.querySelector('.paper--vinyl .header-sans');
+        if (companyEl) companyEl.contentEditable = 'true';
+
+        // 2. Catalog ID
+        const catalogEl = paperEl.querySelector('.paper--vinyl .text-right .header-sans');
+        if (catalogEl) catalogEl.contentEditable = 'true';
+
+        // 3. Side / RPM
+        const sideEl = paperEl.querySelector('.paper--vinyl .text-right .mono');
+        if (sideEl) sideEl.contentEditable = 'true';
+
+        // 4. Song Title (bottom of sleeve)
+        const songTitleEl = paperEl.querySelector('.paper--vinyl div[style*="border-top"] .header-sans');
+        if (songTitleEl) songTitleEl.contentEditable = 'true';
+
+        // 5. Artist Name (bottom of sleeve)
+        const artistEl = paperEl.querySelector('.paper--vinyl div[style*="border-top"] .mono.bold');
+        if (artistEl) artistEl.contentEditable = 'true';
+
+        // 6. Hidden Message Card (Visible in builder mode with badge!)
+        const messageCard = paperEl.querySelector('.vinyl-hidden-message-card');
+        if (messageCard) {
+          messageCard.style.display = 'block';
+          if (!messageCard.querySelector('.secret-builder-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'secret-builder-badge';
+            badge.textContent = '★ HIDDEN MESSAGE (REVEALED ON SLIDE) ★';
+            messageCard.insertBefore(badge, messageCard.firstChild);
+          }
+          const messageText = messageCard.querySelector('.mono');
+          if (messageText) messageText.contentEditable = 'true';
+        }
+      }
+    }
+
+    // Add item line on receipt
+    btnAddItem.addEventListener('click', () => {
+      const rowsContainer = mount.querySelector('.paper-piece--primary .paper-content div[style*="flex-direction: column"]')
+        || mount.querySelector('.paper-content div[style*="flex-direction: column"]');
+
+      if (rowsContainer) {
+        const row = document.createElement('div');
+        row.className = 'tabular-row';
+        row.innerHTML = `
+          <span class="tabular-label" contenteditable="true">New Item</span>
+          <span class="tabular-leader"></span>
+          <span class="tabular-value" contenteditable="true">0.00</span>
+          <button type="button" class="btn-delete-row" title="Remove line">×</button>
+        `;
+        row.querySelector('.btn-delete-row').onclick = (e) => {
+          e.stopPropagation();
+          row.remove();
+        };
+        rowsContainer.appendChild(row);
+        row.querySelector('.tabular-label').focus();
+      }
+    });
+
+    // Format tab switching
+    document.querySelectorAll('.format-tab, .format-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        renderPaperEditor(btn.dataset.format);
+      });
+    });
+
+    // Extract current edited data from DOM
+    function scrapeEditedData() {
+      if (activeFormat === 'receipt') {
+        const title = mount.querySelector('h2.header-sans')?.textContent.trim() || 'PURAN DHAKA CHATPATI HOUSE';
+        const subtitle = mount.querySelector('.text-center .mono.bold')?.textContent.trim() || '';
+        const address = mount.querySelector('.text-center .mono:nth-child(3)')?.innerText.trim() || '';
+        const dateTime = mount.querySelector('.text-center .mono:nth-child(4)')?.textContent.trim() || '';
+
+        const dateParts = dateTime.split('•').map(s => s.trim());
+
+        const rows = Array.from(mount.querySelectorAll('.tabular-row:not(.bold)')).map(r => ({
+          label: r.querySelector('.tabular-label')?.textContent.trim() || '',
+          value: r.querySelector('.tabular-value')?.textContent.trim() || ''
+        })).filter(r => r.label.length > 0);
+
+        const total = mount.querySelector('.tabular-row.bold .tabular-value')?.textContent.trim() || 'Priceless';
+        const note = mount.querySelector('.receipt-tear-slip > .mono')?.innerText.trim() || '';
+        const secret = mount.querySelector('.receipt-reveal-content .mono')?.innerText.trim() || '';
+
+        return {
+          id: 'RCPT-' + Date.now().toString().slice(-8),
+          header: {
+            title: title,
+            subtitle: subtitle || 'MEMORY & MOMENT REGISTER',
+            address: address || 'Old Dhaka, Nawabpur Road\nDhaka-1100, Bangladesh',
+            date: dateParts[0] || '15 NOVEMBER 2024',
+            time: dateParts[1] || 'Maghrib – Esha'
+          },
+          rows: rows.length > 0 ? rows : defaultData.receipt.rows,
+          footer: {
+            total: total,
+            note: note || defaultData.receipt.footer.note
+          },
+          tearReveal: {
+            label: 'TEAR HERE FOR A SECRET',
+            hiddenContent: secret || defaultData.receipt.tearReveal.hiddenContent
+          }
+        };
+      } else if (activeFormat === 'ticket') {
+        const org = mount.querySelector('.paper-piece--primary .mono.bold')?.textContent.trim() || 'DHAKA METRO ROMANCE LINE';
+        const eventTitle = mount.querySelector('.paper-piece--primary .header-sans')?.textContent.trim() || 'ONE-WAY TICKET TO A DATE';
+        const flight = mount.querySelectorAll('.header-sans')[1]?.textContent.trim() || 'CNG-88';
+
+        const grid1 = mount.querySelector('div[style*="grid-template-columns: 1.8fr 1.1fr 1.1fr"]');
+        const passenger = grid1?.querySelectorAll('.header-sans')[0]?.textContent.trim() || 'XXXX';
+        const from = grid1?.querySelectorAll('.header-sans')[1]?.textContent.trim() || 'XXXX';
+        const to = grid1?.querySelectorAll('.header-sans')[2]?.textContent.trim() || 'XXXX';
+
+        const grid2 = mount.querySelector('div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"]');
+        const date = grid2?.querySelectorAll('.mono.bold')[0]?.textContent.trim() || 'TONIGHT';
+        const time = grid2?.querySelectorAll('.mono.bold')[1]?.textContent.trim() || '7:30 PM';
+        const gateSeat = grid2?.querySelectorAll('.mono.bold')[2]?.textContent.trim() || 'Gulshan 2 Circle • Window seat, obviously';
+        const fare = grid2?.querySelector('.header-sans')?.textContent.trim() || 'COMPLIMENTARY';
+
+        const gateParts = gateSeat.split('•').map(s => s.trim());
+        const confirmMsg = mount.querySelector('.ticket-confirm-tag .mono')?.textContent.trim() || '✓ DATE ACCEPTED: SEE YOU AT GULSHAN 2!';
+
+        return {
+          id: `${flight}-${date}`,
+          header: {
+            eventTitle: eventTitle,
+            org: org
+          },
+          fields: {
+            passenger: passenger,
+            from: from,
+            to: to,
+            date: date,
+            time: time,
+            seat: gateParts[1] || 'Window seat, obviously',
+            gate: gateParts[0] || 'Gulshan 2 Circle',
+            flight: flight,
+            fare: fare
+          },
+          stub: {
+            label: 'TEAR TO ACCEPT THE RIDE',
+            perforationOrientation: 'vertical',
+            confirmationMessage: confirmMsg
+          }
+        };
+      } else if (activeFormat === 'telegram') {
+        const service = mount.querySelector('div[style*="border: 2px solid"] .header-sans')?.textContent.trim() || 'DHAKA TELEGRAPH & POSTAL SERVICE';
+
+        const originGrid = mount.querySelector('div[style*="grid-template-columns: 1fr 1fr"]');
+        const origin = originGrid?.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])')[0]?.textContent.trim() || 'OLD DHAKA STATION #7';
+        const date = originGrid?.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])')[1]?.textContent.trim() || '15-NOV-2024';
+
+        const to = mount.querySelector('div[style*="margin-bottom: 0.75rem"] .mono:nth-child(2)')?.textContent.trim() || 'XXX - DHANMONDI 27, DHAKA';
+        const body = mount.querySelector('.telegram-message-box div')?.textContent.trim() || 'MISS YOUR VOICE STOP COME OVER FOR CHA STOP';
+
+        const senderText = mount.querySelector('div[style*="justify-content: space-between"] .mono.bold')?.textContent.replace('SIGNED:', '').trim() || 'SAMIR';
+        const secret = mount.querySelector('.telegram-hidden-cipher .mono')?.innerText.trim() || '';
+
+        return {
+          id: 'TEL-DHAKA-' + date.replace(/[^A-Za-z0-9]/g, ''),
+          fields: {
+            service: service,
+            origin: origin,
+            date: date,
+            to: to,
+            from: senderText
+          },
+          body: body.toUpperCase(),
+          pullTab: {
+            label: 'TEAR CIPHER SEAL',
+            hiddenContent: secret || defaultData.telegram.pullTab.hiddenContent
+          }
+        };
+      } else if (activeFormat === 'combined') {
+        // Scrape Jukebox
+        const code = mount.querySelector('.paper--jukebox span[style*="font-size: 2.75rem"]')?.textContent.trim() || 'B-7';
+        const artist = mount.querySelector('.paper--jukebox h3.header-sans')?.textContent.trim() || 'ARNOB';
+        const side = mount.querySelector('.paper--jukebox span[style*="letter-spacing: 0.12em"]')?.textContent.trim() || 'A-SIDE • 45 RPM • HI-FI';
+        const title = mount.querySelector('.paper--jukebox div[style*="font-size: 1.15rem"]')?.textContent.trim() || 'SHE JE BOSHE ACHHE';
+        const secret = mount.querySelector('.jukebox-dedication-content .mono')?.innerText.trim() || '';
+
+        const jukeboxData = {
+          id: 'JUK-' + code.replace(/[^A-Za-z0-9]/g, ''),
+          code: code,
+          artist: artist,
+          title: title,
+          side: side,
+          dedication: {
+            label: 'TEAR FOR DEDICATION',
+            hiddenContent: secret || defaultData.jukebox.dedication.hiddenContent
+          }
+        };
+
+        // Scrape Vinyl
+        const company = mount.querySelector('.paper--vinyl .header-sans')?.textContent.trim() || 'DHAKA GRAMOPHONE RECORDS';
+        const catalog = mount.querySelector('.paper--vinyl .text-right .header-sans')?.textContent.trim() || 'DHK-45-RPM';
+        const vinylSide = mount.querySelector('.paper--vinyl .text-right .mono')?.textContent.trim() || 'SIDE A • 45 RPM';
+        const songTitle = mount.querySelector('.paper--vinyl div[style*="border-top"] .header-sans')?.textContent.trim() || 'SHE JE BOSHE ACHHE';
+        const vinylArtist = mount.querySelector('.paper--vinyl div[style*="border-top"] .mono.bold')?.textContent.trim() || 'ARNOB';
+        const vinylSecret = mount.querySelector('.vinyl-hidden-message-card .mono')?.innerText.trim() || '';
+        const trackUrl = document.getElementById('vinyl-track-input')?.value.trim() || '';
+
+        const vinylData = {
+          id: 'VINYL-' + catalog.replace(/[^A-Za-z0-9]/g, ''),
+          artist: vinylArtist,
+          songTitle: songTitle,
+          catalog: catalog,
+          side: vinylSide,
+          company: company,
+          hiddenMessage: vinylSecret || defaultData.vinyl.hiddenMessage
+        };
+
+        if (trackUrl) {
+          vinylData.trackUrl = trackUrl;
+        }
+
+        return {
+          jukebox: jukeboxData,
+          vinyl: vinylData
+        };
+      }
+    }
+
+    // Generate Share Link Button
+    btnGenerate.addEventListener('click', () => {
+      // Validate track URL for combined format
+      if (activeFormat === 'combined') {
+        const trackInput = document.getElementById('vinyl-track-input');
+        const trackError = document.getElementById('vinyl-track-error');
+        const trackVal = trackInput ? trackInput.value.trim() : '';
+        if (!isValidTrackUrl(trackVal)) {
+          if (trackError) trackError.style.display = 'block';
+          trackInput?.focus();
+          return;
+        } else {
+          if (trackError) trackError.style.display = 'none';
+        }
+      }
+
+      const data = scrapeEditedData();
+      const base64 = encodePayload(data);
+      const shareUrl = `${window.location.origin}${window.location.pathname.replace('create.html', 'view.html')}?format=${activeFormat}&data=${encodeURIComponent(base64)}`;
+
+      shareUrlInput.value = shareUrl;
+      btnOpen.href = shareUrl;
+      shareCard.style.display = 'block';
+      shareCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    // Copy link button
+    btnCopy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrlInput.value);
+        btnCopy.textContent = '✓ COPIED!';
+        setTimeout(() => {
+          btnCopy.textContent = 'COPY LINK';
+        }, 2000);
+      } catch (err) {
+        shareUrlInput.select();
+        document.execCommand('copy');
+        btnCopy.textContent = '✓ COPIED!';
+        setTimeout(() => {
+          btnCopy.textContent = 'COPY LINK';
+        }, 2000);
+      }
+    });
+
+    // Initial render
+    renderPaperEditor(activeFormat);
+  </script>
+</body>
+
+</html>

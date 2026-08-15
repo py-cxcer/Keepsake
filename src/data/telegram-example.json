@@ -1,0 +1,15 @@
+{
+  "id": "TEL-DHAKA-1952",
+  "fields": {
+    "service": "DHAKA TELEGRAPH & POSTAL SERVICE",
+    "origin": "OLD DHAKA STATION #7",
+    "date": "15-NOV-2024",
+    "to": "XXXX - DHANMONDI 27, DHAKA",
+    "from": "SAMIR"
+  },
+  "body": "MISS YOUR VOICE STOP COME OVER FOR CHA STOP BRING JOLPAI ACHAR STOP WILL BE WAITING AT THE ROOFTOP STOP",
+  "pullTab": {
+    "label": "TEAR CIPHER SEAL",
+    "hiddenContent": "★ DECODED CIPHER ★\nI saved the last slice of bakarkhani just for you."
+  }
+}

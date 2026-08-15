@@ -1,0 +1,897 @@
+/* Google Fonts: Special Elite (vintage typewriter), Courier Prime (clean monospaced print), and Barlow Condensed / Bebas Neue (editorial headlines) */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Bebas+Neue&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Special+Elite&display=swap');
+
+:root {
+  /* Typography Tokens */
+  --font-mono: 'Courier Prime', 'Courier New', Courier, monospace;
+  --font-typewriter: 'Special Elite', 'Courier Prime', Courier, monospace;
+  --font-sans-condensed: 'Barlow Condensed', 'Bebas Neue', 'Arial Narrow', sans-serif;
+  --font-display: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+
+  /* App Workspace Theme & Paper Environment */
+  --bg-page: #f3f2ee;
+  --bg-card: #f8f8f5;
+  --bg-input: #fcfcfb;
+  --border-subtle: #dcdad2;
+  --border-dark: #111113;
+  --border-field: #c8c5bc;
+
+  --text-muted: #52525b;
+  --text-dark: #111113;
+  --text-dim: #71717a;
+
+  /* Crisp Paper & High-Contrast Ink Tokens */
+  --paper-bg: #fdfdfc;
+  --paper-edge: #eae8e1;
+  --paper-shadow: rgba(0, 0, 0, 0.4);
+  --paper-shadow-soft: rgba(0, 0, 0, 0.1);
+
+  --ink-black: #0d0d0f;
+  --ink-secondary: #27272a;
+  --ink-faint: #52525b;
+  --ink-rule: #18181b;
+  --stamp-red: #c91818;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-dark);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
+/* Subtle SVG Paper Grain Noise across page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* ==========================================================================
+   Typography Utility Classes
+   ========================================================================== */
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-black);
+}
+
+.font-typewriter {
+  font-family: var(--font-typewriter);
+  letter-spacing: 0.06em;
+}
+
+.header-sans {
+  font-family: var(--font-sans-condensed);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  color: var(--ink-black);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.95;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-uppercase {
+  text-transform: uppercase;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+/* Sub-header / Issue Mark */
+.issue-tag {
+  font-family: var(--font-typewriter);
+  font-size: 0.825rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #3f3f46;
+  user-select: none;
+}
+
+/* ==========================================================================
+   Buttons & Stamped Tab Navigation (Vintage Print Style)
+   ========================================================================== */
+
+.btn {
+  font-family: var(--font-typewriter);
+  font-size: 0.825rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.9rem 1.75rem;
+  border-radius: 0px;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+}
+
+.btn-solid {
+  background-color: #0c0c0e;
+  color: #ffffff;
+  border: 1px solid #0c0c0e;
+}
+
+.btn-solid:hover {
+  background-color: #27272a;
+  border-color: #27272a;
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: #0c0c0e;
+  border: 1px solid var(--border-field);
+}
+
+.btn-outline:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+  border-color: #0c0c0e;
+  transform: translateY(-1px);
+}
+
+.btn-outline.active {
+  background-color: #0c0c0e;
+  color: #ffffff;
+  border-color: #0c0c0e;
+}
+
+/* ==========================================================================
+   Vintage Format Switcher (.format-tab / .format-tab-btn)
+   ========================================================================== */
+
+.format-tabs-row {
+  display: flex;
+  gap: 1.75rem;
+  margin: 1.25rem 0 2rem;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.format-tab,
+.format-tab-btn {
+  font-family: var(--font-typewriter, var(--font-mono));
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.4rem 0.25rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  box-shadow: none;
+  border-radius: 0;
+  outline: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.format-tab:hover,
+.format-tab-btn:hover {
+  color: var(--ink-black);
+  border-bottom-color: rgba(201, 24, 24, 0.4);
+}
+
+.format-tab.active,
+.format-tab-btn.active {
+  color: var(--ink-black);
+  border-bottom-color: var(--stamp-red);
+}
+
+.format-tab:focus-visible,
+.format-tab-btn:focus-visible {
+  outline: none;
+  background-color: rgba(201, 24, 24, 0.08);
+  border-radius: 2px;
+}
+
+/* Global Top Navigation Bar */
+.site-nav-bar {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink-black);
+  transition: transform 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.nav-brand:hover {
+  transform: translateY(-1px);
+  color: var(--stamp-red);
+}
+
+.keepsake-logo {
+  display: block;
+  color: currentColor;
+}
+
+.nav-links-row {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.nav-item {
+  font-family: var(--font-typewriter);
+  font-size: 0.775rem;
+  letter-spacing: 0.22em;
+  text-decoration: none;
+  color: #52525b;
+  padding-bottom: 2px;
+  border-bottom: 1.5px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  color: var(--ink-black);
+  border-bottom-color: var(--ink-black);
+}
+
+/* ==========================================================================
+   Base Paper Component (.paper)
+   ========================================================================== */
+
+.paper {
+  position: relative;
+  background-color: var(--paper-bg);
+  color: var(--ink-black);
+  font-family: var(--font-mono);
+  box-shadow:
+    0 1px 3px var(--paper-shadow-soft),
+    0 12px 30px -4px var(--paper-shadow),
+    0 4px 8px -2px rgba(0, 0, 0, 0.2);
+  border-radius: 0px;
+  overflow: hidden;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+/* Subtle SVG Paper Grain Noise */
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+}
+
+/* Soft Crumple & Fold Crease Shadows */
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.65) 0%, rgba(0, 0, 0, 0.015) 28%, rgba(255, 255, 255, 0.35) 30%, rgba(0, 0, 0, 0.025) 58%, rgba(255, 255, 255, 0.2) 60%, rgba(0, 0, 0, 0.03) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.01) 0%, transparent 8%, transparent 92%, rgba(0, 0, 0, 0.04) 100%);
+  mix-blend-mode: multiply;
+}
+
+.paper-content {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Size Variants */
+.paper--receipt {
+  width: 320px;
+  min-height: 520px;
+  padding: 1.75rem 1.35rem 1.5rem;
+}
+
+.paper--ticket {
+  width: 620px;
+  max-width: 100%;
+  min-height: 240px;
+  padding: 1.5rem 1.75rem 1.25rem;
+}
+
+.paper--telegram {
+  width: 460px;
+  max-width: 100%;
+  min-height: 560px;
+  padding: 2.25rem 2rem 1.75rem;
+  background-color: #faf9f5;
+  background-image: repeating-linear-gradient(transparent,
+      transparent 27px,
+      rgba(24, 24, 27, 0.07) 27px,
+      rgba(24, 24, 27, 0.07) 28px);
+  background-position: 0 40px;
+}
+
+.paper--jukebox {
+  width: 580px;
+  max-width: 100%;
+  min-height: 150px;
+  padding: 1.1rem 1.5rem;
+  background-color: #fdfdfa;
+}
+
+.paper--vinyl {
+  width: 380px;
+  max-width: 100%;
+  min-height: 380px;
+  padding: 1.5rem;
+  background-color: #faf9f4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* Vinyl Sleeve Center Die-Cut Window */
+.vinyl-sleeve-window {
+  width: 175px;
+  height: 175px;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+  border: 1.5px solid rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #111113;
+}
+
+/* Interactive Vinyl Disc & Record Container */
+.vinyl-interactive-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 380px;
+  max-width: 100%;
+  user-select: none;
+}
+
+/* Combined Music Stage (Vertical Stacking: Jukebox Strip on top, Vinyl below) */
+.combined-music-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.25rem;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.vinyl-disc-slider {
+  position: relative;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1a1a1c 0%, #111113 25%, #27272b 27%, #111113 32%, #1e1e22 55%, #111113 58%, #27272b 75%, #111113 80%, #0d0d0f 100%);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.15), box-shadow 0.35s ease;
+  z-index: 1;
+}
+
+.vinyl-disc-slider:active {
+  cursor: grabbing;
+}
+
+.vinyl-label-center {
+  width: 155px;
+  height: 155px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #c91818 0%, #a11212 85%, #850e0e 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  padding: 0.75rem 0.5rem;
+  box-sizing: border-box;
+}
+
+.vinyl-spindle-hole {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f3f2ee;
+  border: 2px solid rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+  margin: 0.25rem 0;
+  flex-shrink: 0;
+}
+
+/* Rules & Tabular Rows */
+.dotted-rule {
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px dotted var(--ink-rule);
+  margin: 0.75rem 0;
+  opacity: 0.85;
+}
+
+.dashed-rule {
+  width: 100%;
+  border: none;
+  border-bottom: 1.5px dashed var(--ink-rule);
+  margin: 0.75rem 0;
+  opacity: 0.85;
+}
+
+.tabular-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.825rem;
+  line-height: 1.45;
+  color: var(--ink-black);
+}
+
+.tabular-label {
+  flex-shrink: 0;
+  max-width: 65%;
+}
+
+.tabular-leader {
+  flex-grow: 1;
+  border-bottom: 1px dotted var(--ink-rule);
+  margin: 0 3px 4px 3px;
+  opacity: 0.6;
+}
+
+.tabular-value {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Barcode Placeholder Area */
+.barcode-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  width: 100%;
+}
+
+.barcode-bars {
+  height: 44px;
+  width: 82%;
+  max-width: 260px;
+  background: repeating-linear-gradient(90deg,
+      var(--ink-black) 0px, var(--ink-black) 2px,
+      transparent 2px, transparent 4px,
+      var(--ink-black) 4px, var(--ink-black) 7px,
+      transparent 7px, transparent 9px,
+      var(--ink-black) 9px, var(--ink-black) 10px,
+      transparent 10px, transparent 13px,
+      var(--ink-black) 13px, var(--ink-black) 16px,
+      transparent 16px, transparent 17px,
+      var(--ink-black) 17px, var(--ink-black) 21px,
+      transparent 21px, transparent 23px,
+      var(--ink-black) 23px, var(--ink-black) 24px,
+      transparent 24px, transparent 27px,
+      var(--ink-black) 27px, var(--ink-black) 31px,
+      transparent 31px, transparent 33px);
+  filter: contrast(150%);
+}
+
+.barcode-digits {
+  font-family: var(--font-mono);
+  font-size: 0.725rem;
+  letter-spacing: 0.2em;
+  margin-top: 4px;
+  color: var(--ink-black);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Tear & Perforation Interaction Component Styles
+   ========================================================================== */
+
+.tearable-paper-container {
+  position: relative;
+  overflow: visible !important;
+  user-select: none;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.tearable-inner-wrapper {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.tearable--horizontal .tearable-inner-wrapper {
+  flex-direction: column;
+}
+
+.tearable--vertical .tearable-inner-wrapper {
+  flex-direction: row;
+}
+
+.tear-piece {
+  position: relative;
+  background-color: var(--paper-bg);
+  box-shadow: 0 8px 24px var(--paper-shadow-soft), 0 2px 5px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  z-index: 2;
+  box-sizing: border-box;
+}
+
+/* Base Paper Texture & Fold overlay for each piece */
+.tear-piece::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+}
+
+.tear-piece::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.65) 0%, rgba(0, 0, 0, 0.015) 28%, rgba(255, 255, 255, 0.35) 30%, rgba(0, 0, 0, 0.025) 58%, rgba(255, 255, 255, 0.2) 60%, rgba(0, 0, 0, 0.03) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.01) 0%, transparent 8%, transparent 92%, rgba(0, 0, 0, 0.04) 100%);
+  mix-blend-mode: multiply;
+}
+
+/* Horizontal Receipt Sizing */
+.tearable-paper-container.paper--receipt .tear-piece--primary {
+  padding: 1.75rem 1.35rem 0.5rem;
+}
+
+.tearable-paper-container.paper--receipt .tear-piece--detachable {
+  padding: 0.75rem 1.35rem 1.25rem;
+  border-top: 1px dashed rgba(0, 0, 0, 0.15);
+}
+
+/* Vertical Ticket Sizing */
+.tearable-paper-container.paper--ticket .tear-piece--primary {
+  padding: 1.5rem 1.5rem 1.25rem;
+}
+
+.tearable-paper-container.paper--ticket .tear-piece--detachable {
+  padding: 1.5rem 1.25rem 1.25rem;
+  border-left: 1px dashed rgba(0, 0, 0, 0.15);
+}
+
+/* Horizontal Jukebox Sizing */
+.tearable-paper-container.paper--jukebox .tear-piece--primary {
+  padding: 1.1rem 1.5rem 0.65rem;
+}
+
+.tearable-paper-container.paper--jukebox .tear-piece--detachable {
+  padding: 0.65rem 1.5rem 0.9rem;
+  border-top: 1px dashed rgba(0, 0, 0, 0.15);
+}
+
+/* Perforation Boundary & Draggable Grip */
+.perforation-boundary {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.perforation-boundary--horizontal {
+  width: 100%;
+  height: 2px;
+  border-bottom: 2px dashed rgba(24, 24, 27, 0.4);
+  margin: -1px 0;
+}
+
+.perforation-boundary--vertical {
+  width: 2px;
+  height: 100%;
+  border-right: 2px dashed rgba(24, 24, 27, 0.4);
+  margin: 0 -1px;
+}
+
+/* Perforation Notch cutouts */
+.tearable--horizontal .perforation-boundary::before,
+.tearable--horizontal .perforation-boundary::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background-color: var(--bg-page);
+  border-radius: 50%;
+  z-index: 12;
+}
+
+.tearable--horizontal .perforation-boundary::before {
+  left: -6px;
+  top: -5px;
+}
+
+.tearable--horizontal .perforation-boundary::after {
+  right: -6px;
+  top: -5px;
+}
+
+.tearable--vertical .perforation-boundary::before,
+.tearable--vertical .perforation-boundary::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background-color: var(--bg-page);
+  border-radius: 50%;
+  z-index: 12;
+}
+
+.tearable--vertical .perforation-boundary::before {
+  top: -6px;
+  left: -5px;
+}
+
+.tearable--vertical .perforation-boundary::after {
+  bottom: -6px;
+  left: -5px;
+}
+
+/* Interactive Grip Handle */
+.tear-grip {
+  position: absolute;
+  background: #0d0d0f;
+  color: #ffffff;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-typewriter);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  z-index: 20;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+  user-select: none;
+}
+
+.tear-grip:hover {
+  background-color: var(--stamp-red);
+  transform: scale(1.05);
+}
+
+.tear-grip:active {
+  cursor: grabbing;
+  transform: scale(0.98);
+}
+
+.grip-arrow {
+  font-size: 0.8rem;
+}
+
+/* Detachable Piece Interactive Physics */
+.tear-piece--detachable {
+  cursor: grab;
+  touch-action: none;
+  transform-origin: top left;
+}
+
+.tear-piece--detachable:active {
+  cursor: grabbing;
+}
+
+.tearable-paper-container.is-torn .tear-piece--detachable {
+  cursor: default;
+}
+
+/* ==========================================================================
+   Mobile-Only Responsive Layout Reflow & Fit (< 640px)
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  /* Page & Workspace padding */
+  .page-layout {
+    padding: 1rem 0.75rem 3rem !important;
+    gap: 1.25rem !important;
+  }
+
+  /* Format Switcher Tabs on small screens */
+  .format-tabs-row {
+    gap: 0.35rem !important;
+  }
+
+  .format-tab,
+  .format-tab-btn {
+    font-size: 0.625rem !important;
+    padding: 0.45rem 0.65rem !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  /* Global Paper & Tearable Containers */
+  .paper,
+  .tearable-paper-container,
+  .vinyl-interactive-container,
+  .combined-music-stage {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 1. Telegram Mobile Reflow */
+  .paper--telegram {
+    width: 100% !important;
+    padding: 1.25rem 0.85rem 1.25rem !important;
+    min-height: auto !important;
+  }
+
+  .paper--telegram div[style*="border: 2px solid"] .header-sans {
+    font-size: 1.1rem !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  .telegram-message-box {
+    padding: 0.75rem 0.65rem !important;
+    font-size: 0.825rem !important;
+    line-height: 1.55 !important;
+  }
+
+  /* 2. Ticket / Boarding Pass Mobile Reflow */
+  .paper--ticket {
+    width: 100% !important;
+    min-height: auto !important;
+  }
+
+  .tearable-paper-container.paper--ticket .tear-piece--primary {
+    padding: 0.75rem 0.6rem 0.65rem !important;
+  }
+
+  .tearable-paper-container.paper--ticket .tear-piece--detachable {
+    padding: 0.75rem 0.45rem 0.65rem !important;
+  }
+
+  .tearable-paper-container.paper--ticket .paper-piece--primary .header-sans,
+  .paper--ticket .header-sans {
+    font-size: 1.1rem !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  .paper--ticket div[style*="grid-template-columns: 1.8fr 1.1fr 1.1fr"] {
+    gap: 0.35rem !important;
+  }
+
+  .paper--ticket div[style*="grid-template-columns: 1.8fr 1.1fr 1.1fr"] .header-sans {
+    font-size: 0.85rem !important;
+  }
+
+  .paper--ticket div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] {
+    gap: 0.25rem !important;
+  }
+
+  .paper--ticket div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] .mono.bold {
+    font-size: 0.625rem !important;
+  }
+
+  .paper--ticket div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] .header-sans {
+    font-size: 0.85rem !important;
+  }
+
+  .ticket-stub-slip .header-sans {
+    font-size: 0.8rem !important;
+  }
+
+  /* 3. Vinyl & Accessory Bar Mobile */
+  .paper--vinyl {
+    width: 100% !important;
+    max-width: 340px !important;
+    min-height: 340px !important;
+    padding: 1rem !important;
+  }
+
+  .vinyl-sleeve-window {
+    width: 145px !important;
+    height: 145px !important;
+  }
+
+  .vinyl-disc-slider {
+    width: 300px !important;
+    height: 300px !important;
+  }
+
+  .vinyl-hidden-message-card {
+    width: 100% !important;
+    max-width: 320px !important;
+  }
+
+  #vinyl-track-bar {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}

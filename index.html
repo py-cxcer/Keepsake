@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keepsake - Print Your Words On Paper</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="src/styles/shared.css">
+  <style>
+    body {
+      background-color: #f3f2ee;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .hero-container {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      max-width: 780px;
+      margin: auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* Punchy High-Impact Title */
+    .hero-title {
+      font-family: var(--font-sans-condensed);
+      font-weight: 900;
+      font-size: clamp(3.75rem, 8.5vw, 6.75rem);
+      line-height: 0.92;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      margin: 0 0 2rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .title-line-black {
+      color: #0e0e10;
+      display: block;
+    }
+
+    .title-line-red {
+      color: #c91818;
+      display: block;
+      margin-top: 0.15em;
+    }
+
+    /* Narrative Lead */
+    .hero-description {
+      font-family: var(--font-mono);
+      font-size: clamp(0.9rem, 1.8vw, 1.025rem);
+      line-height: 1.65;
+      color: #3f3f46;
+      max-width: 580px;
+      margin: 0 auto 2.5rem;
+      text-wrap: balance;
+    }
+
+    /* Action Buttons */
+    .button-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.825rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.95rem 1.85rem;
+      border-radius: 0px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-solid {
+      background-color: #0c0c0e;
+      color: #ffffff;
+      border: 1px solid #0c0c0e;
+    }
+
+    .btn-solid:hover {
+      background-color: #27272a;
+      border-color: #27272a;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: #0c0c0e;
+      border: 1px solid #c8c5bc;
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+      border-color: #0c0c0e;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-nav-bar" style="width: 100%; box-sizing: border-box;">
+    <a href="index.html" class="nav-brand" aria-label="Keepsake Home">
+      <svg class="keepsake-logo" width="146" height="32" viewBox="0 0 146 32" fill="none"
+        xmlns="http://www.w3.org/2000/svg" role="img">
+        <rect x="1" y="1" width="144" height="30" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+        <rect x="4" y="4" width="138" height="24" rx="1" stroke="currentColor" stroke-width="0.75"
+          stroke-dasharray="2.5 2.5" opacity="0.45" />
+        <text x="12.5" y="20.5" font-family="'Courier Prime', monospace" font-size="10" font-weight="700"
+          fill="var(--stamp-red, #c91818)" text-anchor="middle">★</text>
+        <text x="133.5" y="20.5" font-family="'Courier Prime', monospace" font-size="10" font-weight="700"
+          fill="var(--stamp-red, #c91818)" text-anchor="middle">★</text>
+        <text x="73" y="21" font-family="'Barlow Condensed', 'Bebas Neue', sans-serif" font-weight="800" font-size="16"
+          letter-spacing="0.26em" fill="currentColor" text-anchor="middle">KEEPSAKE</text>
+        <circle cx="1" cy="16" r="2.5" fill="var(--bg-page, #f3f2ee)" stroke="currentColor" stroke-width="1" />
+        <circle cx="145" cy="16" r="2.5" fill="var(--bg-page, #f3f2ee)" stroke="currentColor" stroke-width="1" />
+      </svg>
+    </a>
+    <nav class="nav-links-row">
+      <a href="index.html" class="nav-item active">HOME</a>
+      <a href="create.html" class="nav-item">CREATE</a>
+      <a href="view.html" class="nav-item">VIEW</a>
+    </nav>
+  </header>
+
+  <main class="hero-container">
+    <h1 class="hero-title">
+      <span class="title-line-black">PRINT YOUR WORDS</span>
+      <span class="title-line-red">ON PAPER</span>
+    </h1>
+
+    <p class="hero-description">
+      Keepsake turns a personal message or music into an interactive
+      paper artifact that the reader tears open to reveal.
+    </p>
+
+    <div class="button-group">
+      <a href="create.html" class="btn btn-solid">MAKE ONE</a>
+      <a href="view.html" class="btn btn-outline">SEE AN EXAMPLE</a>
+    </div>
+  </main>
+</body>
+
+</html>

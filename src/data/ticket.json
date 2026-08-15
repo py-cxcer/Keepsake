@@ -1,0 +1,23 @@
+{
+  "id": "DHK-METRO-07",
+  "header": {
+    "eventTitle": "ONE-WAY TICKET TO A DATE",
+    "org": "DHAKA METRO ROMANCE LINE"
+  },
+  "fields": {
+    "passenger": "XXXX",
+    "from": "XXXX",
+    "to": "XXXX",
+    "date": "TONIGHT",
+    "time": "7:30 PM",
+    "seat": "Window seat, obviously",
+    "gate": "Gulshan 2 Circle",
+    "flight": "CNG-88",
+    "fare": "COMPLIMENTARY"
+  },
+  "stub": {
+    "label": "TEAR TO ACCEPT THE RIDE",
+    "perforationOrientation": "vertical",
+    "confirmationMessage": "✓ DATE ACCEPTED - SEE YOU AT GULSHAN 2!"
+  }
+}

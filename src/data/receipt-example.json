@@ -1,0 +1,36 @@
+{
+  "id": "DHK-1971-0815",
+  "header": {
+    "title": "PURAN DHAKA CHATPATI HOUSE",
+    "subtitle": "MEMORY & MOMENT REGISTER",
+    "address": "Old Dhaka, Nawabpur Road\nDhaka-1100, Bangladesh",
+    "date": "15 NOVEMBER 2024",
+    "time": "Maghrib – Esha"
+  },
+  "rows": [
+    {
+      "label": "Fuchka by the lake",
+      "value": "Priceless"
+    },
+    {
+      "label": "Rickshaw ride in the rain",
+      "value": "Priceless"
+    },
+    {
+      "label": "Adda over cha at Dhaka University",
+      "value": "Priceless"
+    },
+    {
+      "label": "Getting stuck in Dhaka traffic together",
+      "value": "Priceless"
+    }
+  ],
+  "footer": {
+    "total": "Priceless",
+    "note": "Thank you for sharing the warmth of Old Dhaka with me.\nNo refunds on cherished memories."
+  },
+  "tearReveal": {
+    "label": "TEAR HERE FOR A SECRET",
+    "hiddenContent": "★ SECRET NOTE ★\nChol, kal abar dekha hobe? — same jaigay, same shomoy."
+  }
+}

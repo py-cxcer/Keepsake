@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keepsake - View Paper Artifact</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="src/styles/shared.css">
+  <style>
+    .page-layout {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .stage-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 1rem 0;
+      position: relative;
+    }
+
+    .action-toolbar {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+
+    .tear-status-indicator {
+      font-family: var(--font-typewriter);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+      margin-top: 1.25rem;
+      padding: 0.35rem 0.85rem;
+      border: 1px dashed var(--border-field);
+      background: rgba(255, 255, 255, 0.6);
+      transition: all 0.2s ease;
+    }
+
+    .tear-status-indicator.revealed {
+      background: #0d0d0f;
+      color: #ffffff;
+      border-color: #0d0d0f;
+    }
+
+    .custom-artifact-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: #111113;
+      color: #fdfdfc;
+      padding: 0.35rem 0.85rem;
+      border: 1px solid #27272a;
+      margin-bottom: 0.5rem;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    .custom-artifact-badge span:first-child {
+      color: var(--stamp-red);
+      font-size: 0.85rem;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+
+      .site-nav-bar,
+      .format-tabs-row,
+      .action-toolbar,
+      .tear-status-indicator,
+      .tear-grip,
+      .custom-artifact-badge,
+      .page-header-area {
+        display: none !important;
+      }
+
+      .page-layout,
+      .stage-container {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .paper {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-nav-bar">
+    <a href="index.html" class="nav-brand" aria-label="Keepsake Home">
+      <svg class="keepsake-logo" width="146" height="32" viewBox="0 0 146 32" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+        <rect x="1" y="1" width="144" height="30" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+        <rect x="4" y="4" width="138" height="24" rx="1" stroke="currentColor" stroke-width="0.75" stroke-dasharray="2.5 2.5" opacity="0.45" />
+        <text x="12.5" y="20.5" font-family="'Courier Prime', monospace" font-size="10" font-weight="700" fill="var(--stamp-red, #c91818)" text-anchor="middle">★</text>
+        <text x="133.5" y="20.5" font-family="'Courier Prime', monospace" font-size="10" font-weight="700" fill="var(--stamp-red, #c91818)" text-anchor="middle">★</text>
+        <text x="73" y="21" font-family="'Barlow Condensed', 'Bebas Neue', sans-serif" font-weight="800" font-size="16" letter-spacing="0.26em" fill="currentColor" text-anchor="middle">KEEPSAKE</text>
+        <circle cx="1" cy="16" r="2.5" fill="var(--bg-page, #f3f2ee)" stroke="currentColor" stroke-width="1" />
+        <circle cx="145" cy="16" r="2.5" fill="var(--bg-page, #f3f2ee)" stroke="currentColor" stroke-width="1" />
+      </svg>
+    </a>
+    <nav class="nav-links-row">
+      <a href="index.html" class="nav-item">HOME</a>
+      <a href="create.html" class="nav-item">CREATE</a>
+      <a href="view.html" class="nav-item active">VIEW</a>
+    </nav>
+  </header>
+
+  <main class="page-layout">
+    <div class="page-header-area" style="text-align: center; margin-top: 1rem;">
+      <div id="custom-badge" class="custom-artifact-badge" style="display: none;">
+        <span>●</span>
+        <span>CUSTOM ENCODED ARTIFACT RECEIVED</span>
+      </div>
+      <h1 class="header-sans" style="font-size: 2.75rem; margin-top: 0.5rem;">
+        YOUR <span style="color: var(--stamp-red);">PAPER ARTIFACT</span>
+      </h1>
+      <p class="mono" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.35rem;">
+        Interactive printed paper artifact. Drag the perforation line to tear open.
+      </p>
+    </div>
+
+    <!-- Format Switcher -->
+    <div class="format-tabs-row" style="justify-content: center;">
+      <button type="button" class="format-tab-btn active" data-format="receipt">01. RECEIPT</button>
+      <button type="button" class="format-tab-btn" data-format="ticket">02. TICKET</button>
+      <button type="button" class="format-tab-btn" data-format="telegram">03. TELEGRAM</button>
+      <button type="button" class="format-tab-btn" data-format="combined">04. MUSIC</button>
+    </div>
+
+    <!-- Paper Presentation Stage -->
+    <div class="stage-container">
+      <div id="artifact-mount"></div>
+      <div id="tear-status" class="tear-status-indicator">✦ DRAG THE PERFORATION OR SLIDE OUT RECORD TO REVEAL ✦</div>
+    </div>
+
+    <!-- Action Toolbar -->
+    <div class="action-toolbar">
+      <button type="button" id="btn-replay" class="btn btn-outline" style="display: none;">REPLAY TELETYPE</button>
+      <button type="button" id="btn-reset" class="btn btn-outline">RE-FOLD / RESET</button>
+      <button type="button" id="btn-print" class="btn btn-solid">PRINT / SAVE</button>
+      <a href="create.html" class="btn btn-outline">CREATE NEW ARTIFACT</a>
+    </div>
+  </main>
+
+  <script type="module">
+    import { renderReceipt } from './src/formats/receipt.js';
+    import { renderTicket } from './src/formats/ticket.js';
+    import { renderTelegram } from './src/formats/telegram.js';
+    import { renderJukebox } from './src/formats/jukebox.js';
+    import { renderVinyl } from './src/formats/vinyl.js';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let activeFormat = urlParams.get('format') || 'receipt';
+    const rawBase64Data = urlParams.get('data');
+
+    const mount = document.getElementById('artifact-mount');
+    const statusEl = document.getElementById('tear-status');
+    const btnReplay = document.getElementById('btn-replay');
+    const customBadge = document.getElementById('custom-badge');
+    let currentArtifactEl = null;
+    let currentTelegramData = null;
+
+    // Unicode safe Base64 decoder
+    function decodePayload(b64) {
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(b64)));
+        return JSON.parse(jsonStr);
+      } catch (e) {
+        console.warn('Failed to parse URL base64 data payload:', e);
+        return null;
+      }
+    }
+
+    const customDataPayload = rawBase64Data ? decodePayload(rawBase64Data) : null;
+
+    if (customDataPayload) {
+      customBadge.style.display = 'inline-flex';
+    }
+
+    async function loadAndRender(format, customData = null) {
+      activeFormat = format;
+
+      // Update tabs
+      document.querySelectorAll('.format-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.format === format);
+      });
+
+      mount.innerHTML = '';
+      statusEl.textContent = '✦ DRAG THE PERFORATION OR SLIDE OUT RECORD TO REVEAL ✦';
+      statusEl.classList.remove('revealed');
+      btnReplay.style.display = format === 'telegram' ? 'inline-flex' : 'none';
+
+      if (format === 'receipt') {
+        let data = customData;
+        if (!data) {
+          try {
+            const response = await fetch('./src/data/receipt-example.json');
+            data = await response.json();
+          } catch (err) {
+            console.error('Failed to load receipt fallback data:', err);
+          }
+        }
+
+        if (data) {
+          currentArtifactEl = renderReceipt(data, {
+            onReveal: (secret) => {
+              statusEl.textContent = '✓ RECEIPT TORN: SECRET REVEALED!';
+              statusEl.classList.add('revealed');
+            }
+          });
+          mount.appendChild(currentArtifactEl);
+        }
+      } else if (format === 'ticket') {
+        let data = customData;
+        if (!data) {
+          try {
+            const response = await fetch('./src/data/ticket-example.json');
+            data = await response.json();
+          } catch (e) {
+            console.error('Failed to load ticket fallback data:', e);
+          }
+        }
+
+        if (data) {
+          currentArtifactEl = renderTicket(data, {
+            onAccept: (msg) => {
+              statusEl.textContent = msg || '✓ BOARDING STUB DETACHED & ACCEPTED!';
+              statusEl.classList.add('revealed');
+            }
+          });
+          mount.appendChild(currentArtifactEl);
+        }
+      } else if (format === 'telegram') {
+        let data = customData;
+        if (!data) {
+          try {
+            const response = await fetch('./src/data/telegram-example.json');
+            data = await response.json();
+          } catch (err) {
+            console.error('Failed to load telegram fallback data:', err);
+          }
+        }
+
+        if (data) {
+          currentTelegramData = data;
+          currentArtifactEl = renderTelegram(currentTelegramData, {
+            animate: true,
+            onReveal: (secret) => {
+              statusEl.textContent = '✓ CIPHER SEAL BROKEN: DECODED MESSAGE REVEALED!';
+              statusEl.classList.add('revealed');
+            }
+          });
+          mount.appendChild(currentArtifactEl);
+        }
+      } else if (format === 'jukebox') {
+        let data = customData;
+        if (!data) {
+          try {
+            const response = await fetch('./src/data/jukebox-example.json');
+            data = await response.json();
+          } catch (err) {
+            console.error('Failed to load jukebox fallback data:', err);
+          }
+        }
+
+        if (data) {
+          currentArtifactEl = renderJukebox(data, {
+            onReveal: (secret) => {
+              statusEl.textContent = '✓ JUKEBOX DEDICATION REVEALED!';
+              statusEl.classList.add('revealed');
+            }
+          });
+          mount.appendChild(currentArtifactEl);
+        }
+      } else if (format === 'vinyl') {
+        let data = customData;
+        if (!data) {
+          try {
+            const response = await fetch('./src/data/vinyl-example.json');
+            data = await response.json();
+          } catch (err) {
+            console.error('Failed to load vinyl fallback data:', err);
+          }
+        }
+
+        if (data) {
+          currentArtifactEl = renderVinyl(data, {
+            onReveal: (secret) => {
+              statusEl.textContent = '✓ VINYL SLID OUT: HIDDEN TRACK NOTE REVEALED!';
+              statusEl.classList.add('revealed');
+            }
+          });
+          mount.appendChild(currentArtifactEl);
+        }
+      } else if (format === 'combined') {
+        let jukeboxData = customData?.jukebox || null;
+        let vinylData = customData?.vinyl || null;
+
+        if (!jukeboxData) {
+          try {
+            const res = await fetch('./src/data/jukebox-example.json');
+            jukeboxData = await res.json();
+          } catch (e) {
+            console.error('Failed to load jukebox fallback:', e);
+          }
+        }
+
+        if (!vinylData) {
+          try {
+            const res = await fetch('./src/data/vinyl-example.json');
+            vinylData = await res.json();
+          } catch (e) {
+            console.error('Failed to load vinyl fallback:', e);
+          }
+        }
+
+        const combinedStage = document.createElement('div');
+        combinedStage.className = 'combined-music-stage';
+
+        let jukeboxTorn = false;
+        let vinylSlid = false;
+
+        const updateCombinedStatus = () => {
+          if (jukeboxTorn && vinylSlid) {
+            statusEl.textContent = '✓ BOTH ARTIFACTS REVEALED: DEDICATION & TRACK UNLOCKED!';
+            statusEl.classList.add('revealed');
+          } else if (jukeboxTorn) {
+            statusEl.textContent = '✓ JUKEBOX DEDICATION REVEALED! (SLIDE VINYL TO UNLOCK TRACK)';
+            statusEl.classList.add('revealed');
+          } else if (vinylSlid) {
+            statusEl.textContent = '✓ VINYL SLID OUT! (TEAR JUKEBOX STRIP TO UNLOCK DEDICATION)';
+            statusEl.classList.add('revealed');
+          }
+        };
+
+        const jukeboxEl = renderJukebox(jukeboxData, {
+          onReveal: () => {
+            jukeboxTorn = true;
+            updateCombinedStatus();
+          }
+        });
+
+        const vinylEl = renderVinyl(vinylData, {
+          onReveal: () => {
+            vinylSlid = true;
+            updateCombinedStatus();
+          }
+        });
+
+        combinedStage.appendChild(jukeboxEl);
+        combinedStage.appendChild(vinylEl);
+        mount.appendChild(combinedStage);
+
+        currentArtifactEl = {
+          resetTear: () => {
+            jukeboxTorn = false;
+            vinylSlid = false;
+            jukeboxEl.resetTear?.();
+            vinylEl.resetTear?.();
+          },
+          querySelectorAll: (sel) => combinedStage.querySelectorAll(sel),
+          querySelector: (sel) => combinedStage.querySelector(sel)
+        };
+      }
+    }
+
+    // Attach Tab events
+    document.querySelectorAll('.format-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        loadAndRender(btn.dataset.format, null);
+      });
+    });
+
+    // Replay Teletype Animation button
+    btnReplay.addEventListener('click', () => {
+      if (activeFormat === 'telegram' && currentTelegramData) {
+        mount.innerHTML = '';
+        currentArtifactEl = renderTelegram(currentTelegramData, {
+          animate: true,
+          onReveal: () => {
+            statusEl.textContent = '✓ CIPHER SEAL BROKEN: DECODED MESSAGE REVEALED!';
+            statusEl.classList.add('revealed');
+          }
+        });
+        mount.appendChild(currentArtifactEl);
+      }
+    });
+
+    // Reset button
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      if (currentArtifactEl && typeof currentArtifactEl.resetTear === 'function') {
+        currentArtifactEl.resetTear();
+        statusEl.textContent = '✦ DRAG THE PERFORATION OR SLIDE OUT RECORD TO REVEAL ✦';
+        statusEl.classList.remove('revealed');
+        const revealEl = currentArtifactEl.querySelector('.receipt-reveal-content, .telegram-hidden-cipher, .ticket-confirm-tag, .jukebox-dedication-content, .vinyl-hidden-message-card');
+        if (revealEl) {
+          revealEl.style.display = 'none';
+        }
+      }
+    });
+
+    // Print button
+    document.getElementById('btn-print').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Initial load: render custom payload if present in URL query, otherwise default example
+    loadAndRender(activeFormat, customDataPayload);
+  </script>
+</body>
+
+</html>
