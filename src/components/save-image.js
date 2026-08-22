@@ -38,20 +38,54 @@ export async function saveArtifactAsImage(targetEl, filename = 'keepsake-artifac
 
   const htmlToImage = await getHtmlToImage();
 
-  // Temporarily override overflow to avoid clipped captures on mobile
+  // Temporarily force overflow visible across target and wrappers
   const originalOverflow = targetEl.style.overflow;
   targetEl.style.overflow = 'visible';
+
+  // Measure full visual bounding box of targetEl and all its children (including translated/rotated torn pieces)
+  const targetRect = targetEl.getBoundingClientRect();
+  let minX = targetRect.left;
+  let minY = targetRect.top;
+  let maxX = targetRect.right;
+  let maxY = targetRect.bottom;
+
+  const allDescendants = targetEl.querySelectorAll('*');
+  allDescendants.forEach(el => {
+    if (el.classList.contains('tear-grip') || el.style.display === 'none' || (el.offsetWidth === 0 && el.offsetHeight === 0)) {
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      if (rect.left < minX) minX = rect.left;
+      if (rect.top < minY) minY = rect.top;
+      if (rect.right > maxX) maxX = rect.right;
+      if (rect.bottom > maxY) maxY = rect.bottom;
+    }
+  });
+
+  const pad = 24;
+  const captureWidth = Math.ceil(Math.max(targetEl.scrollWidth, targetEl.offsetWidth, maxX - minX) + pad * 2);
+  const captureHeight = Math.ceil(Math.max(targetEl.scrollHeight, targetEl.offsetHeight, maxY - minY) + pad * 2);
 
   try {
     const dataUrl = await htmlToImage.toPng(targetEl, {
       pixelRatio,
       backgroundColor,
       cacheBust: true,
-      // Skip audio/video elements and interactive grips from the capture
+      width: captureWidth,
+      height: captureHeight,
+      style: {
+        overflow: 'visible',
+        padding: `${pad}px`,
+        margin: '0 auto',
+        boxSizing: 'border-box'
+      },
+      // Skip audio/video elements and interactive tear-grip scissors from the export
       filter: (node) => {
         if (!node || !node.tagName) return true;
         const tag = node.tagName.toLowerCase();
         if (tag === 'audio' || tag === 'video') return false;
+        if (node.classList && (node.classList.contains('tear-grip') || node.classList.contains('btn-delete-row'))) return false;
         return true;
       }
     });

@@ -34,11 +34,11 @@ export function buildTicketBodyHtml(data = {}) {
   return `
     <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--ink-black); padding-bottom: 0.4rem; margin-bottom: 0.6rem;">
       <div>
-        <div class="mono bold" style="font-size: 0.625rem; letter-spacing: 0.12em; color: var(--ink-faint);">${org}</div>
-        <div class="header-sans" style="font-size: 1.5rem; letter-spacing: 0.08em; line-height: 0.95; margin-top: 0.15rem;">${eventTitle}</div>
+        <div class="mono bold ticket-org" style="font-size: 0.625rem; letter-spacing: 0.12em; color: var(--ink-faint);">${org}</div>
+        <div class="header-sans ticket-event-title" style="font-size: 1.5rem; letter-spacing: 0.08em; line-height: 0.95; margin-top: 0.15rem;">${eventTitle}</div>
       </div>
       <div class="text-right">
-        <div class="header-sans" style="font-size: 1.05rem; border: 1.5px solid var(--ink-black); padding: 0.1rem 0.45rem;">${flight}</div>
+        <div class="header-sans ticket-flight" style="font-size: 1.05rem; border: 1.5px solid var(--ink-black); padding: 0.1rem 0.45rem;">${flight}</div>
         <div class="mono" style="font-size: 0.6rem; margin-top: 0.15rem; color: var(--ink-secondary);">PRIORITY CLASS</div>
       </div>
     </div>
@@ -46,15 +46,15 @@ export function buildTicketBodyHtml(data = {}) {
     <div style="display: grid; grid-template-columns: 1.8fr 1.1fr 1.1fr; gap: 0.65rem; margin-bottom: 0.5rem;">
       <div>
         <div class="mono bold" style="font-size: 0.575rem; color: var(--ink-faint); letter-spacing: 0.12em;">PASSENGER NAME</div>
-        <div class="header-sans" style="font-size: 1.15rem; margin-top: 0.1rem;">${passenger}</div>
+        <div class="header-sans ticket-passenger" style="font-size: 1.15rem; margin-top: 0.1rem;">${passenger}</div>
       </div>
       <div>
         <div class="mono bold" style="font-size: 0.575rem; color: var(--ink-faint); letter-spacing: 0.12em;">FROM / ORIGIN</div>
-        <div class="header-sans" style="font-size: 1.15rem; margin-top: 0.1rem;">${from}</div>
+        <div class="header-sans ticket-from" style="font-size: 1.15rem; margin-top: 0.1rem;">${from}</div>
       </div>
       <div>
         <div class="mono bold" style="font-size: 0.575rem; color: var(--ink-faint); letter-spacing: 0.12em;">TO / DESTINATION</div>
-        <div class="header-sans" style="font-size: 1.15rem; margin-top: 0.1rem;">${to}</div>
+        <div class="header-sans ticket-to" style="font-size: 1.15rem; margin-top: 0.1rem;">${to}</div>
       </div>
     </div>
 
@@ -63,19 +63,19 @@ export function buildTicketBodyHtml(data = {}) {
     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr; gap: 0.5rem; align-items: center;">
       <div>
         <div class="mono bold" style="font-size: 0.575rem; color: var(--ink-faint); letter-spacing: 0.1em;">DATE</div>
-        <div class="mono bold" style="font-size: 0.775rem;">${date}</div>
+        <div class="mono bold ticket-date" style="font-size: 0.775rem;">${date}</div>
       </div>
       <div>
         <div class="mono bold" style="font-size: 0.575rem; color: var(--ink-faint); letter-spacing: 0.1em;">TIME</div>
-        <div class="mono bold" style="font-size: 0.775rem;">${time}</div>
+        <div class="mono bold ticket-time" style="font-size: 0.775rem;">${time}</div>
       </div>
       <div>
         <div class="mono bold" style="font-size: 0.575rem; color: var(--ink-faint); letter-spacing: 0.1em;">GATE / SEAT</div>
-        <div class="mono bold" style="font-size: 0.775rem;">${gate} • ${seat}</div>
+        <div class="mono bold ticket-gate-seat" style="font-size: 0.775rem;">${gate} • ${seat}</div>
       </div>
       <div>
         <div class="mono bold" style="font-size: 0.575rem; color: var(--ink-faint); letter-spacing: 0.1em;">FARE</div>
-        <div class="header-sans" style="font-size: 1.1rem;">${fare}</div>
+        <div class="header-sans ticket-fare" style="font-size: 1.1rem;">${fare}</div>
       </div>
     </div>
   `;
@@ -108,9 +108,9 @@ export function renderTicket(data = {}, options = {}) {
       <div style="text-align: center;">
         <div class="header-sans" style="font-size: 1.05rem; border-bottom: 1.5px solid var(--ink-black); padding-bottom: 0.2rem; margin-bottom: 0.35rem;">BOARDING STUB</div>
         <div class="mono bold" style="font-size: 0.575rem; color: var(--ink-faint);">PASSENGER</div>
-        <div class="mono bold" style="font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${fields.passenger || 'GUEST'}</div>
+        <div class="mono bold ticket-stub-passenger" style="font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${fields.passenger || 'GUEST'}</div>
         <div class="mono bold" style="font-size: 0.575rem; color: var(--ink-faint); margin-top: 0.25rem;">FLIGHT / SEAT</div>
-        <div class="header-sans" style="font-size: 1rem;">${fields.flight || 'SZ818'} • ${fields.seat || 'ZONE G'}</div>
+        <div class="header-sans ticket-stub-flight-seat" style="font-size: 1rem;">${fields.flight || 'SZ818'} • ${fields.seat || 'ZONE G'}</div>
       </div>
 
       <div class="ticket-confirm-tag" style="display: none; padding: 0.4rem; background: rgba(201, 24, 24, 0.08); border: 1px dashed var(--stamp-red); margin: 0.5rem 0; text-align: center;">

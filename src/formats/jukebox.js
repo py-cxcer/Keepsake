@@ -27,19 +27,19 @@ export function buildJukeboxBodyHtml(data = {}) {
       <!-- Track Selection Code -->
       <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px solid var(--ink-black); padding-right: 1rem;">
         <span class="mono bold" style="font-size: 0.55rem; letter-spacing: 0.15em; color: var(--ink-faint);">SELECT</span>
-        <span class="header-sans" style="font-size: 2.75rem; line-height: 0.9; letter-spacing: 0.02em; color: var(--stamp-red);">${code}</span>
+        <span class="header-sans jukebox-code" style="font-size: 2.75rem; line-height: 0.9; letter-spacing: 0.02em; color: var(--stamp-red);">${code}</span>
       </div>
 
       <!-- Song & Artist Details -->
       <div style="display: flex; flex-direction: column; justify-content: center;">
         <div style="display: flex; justify-content: space-between; align-items: baseline;">
-          <h3 class="header-sans" style="font-size: 1.35rem; letter-spacing: 0.08em; margin: 0; line-height: 1.1;">${artist}</h3>
-          <span class="mono bold" style="font-size: 0.575rem; letter-spacing: 0.12em; color: var(--ink-faint);">${side}</span>
+          <h3 class="header-sans jukebox-artist" style="font-size: 1.35rem; letter-spacing: 0.08em; margin: 0; line-height: 1.1;">${artist}</h3>
+          <span class="mono bold jukebox-side" style="font-size: 0.575rem; letter-spacing: 0.12em; color: var(--ink-faint);">${side}</span>
         </div>
 
         <hr class="dotted-rule" style="margin: 0.35rem 0;">
 
-        <div class="header-sans" style="font-size: 1.15rem; letter-spacing: 0.05em; color: var(--ink-secondary); line-height: 1.15;">
+        <div class="header-sans jukebox-title" style="font-size: 1.15rem; letter-spacing: 0.05em; color: var(--ink-secondary); line-height: 1.15;">
           ${title}
         </div>
       </div>

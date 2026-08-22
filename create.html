@@ -51,6 +51,22 @@
       box-shadow: 0 1px 0 0 var(--stamp-red);
     }
 
+    .vinyl-label-center [contenteditable="true"],
+    .vinyl-sleeve-window [contenteditable="true"] {
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.4);
+    }
+    .vinyl-label-center [contenteditable="true"]:hover,
+    .vinyl-sleeve-window [contenteditable="true"]:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      border-bottom-color: #fff;
+    }
+    .vinyl-label-center [contenteditable="true"]:focus,
+    .vinyl-sleeve-window [contenteditable="true"]:focus {
+      background-color: rgba(255, 255, 255, 0.2);
+      border-bottom-color: #fff;
+      box-shadow: 0 1px 0 0 #fff;
+    }
+
     .editor-toolbar {
       display: flex;
       gap: 1rem;
@@ -175,12 +191,17 @@
 <body>
   <header class="site-nav-bar">
     <a href="index.html" class="nav-brand" aria-label="Keepsake Home">
-      <svg class="keepsake-logo" width="146" height="32" viewBox="0 0 146 32" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+      <svg class="keepsake-logo" width="146" height="32" viewBox="0 0 146 32" fill="none"
+        xmlns="http://www.w3.org/2000/svg" role="img">
         <rect x="1" y="1" width="144" height="30" rx="1.5" stroke="currentColor" stroke-width="1.5" />
-        <rect x="4" y="4" width="138" height="24" rx="1" stroke="currentColor" stroke-width="0.75" stroke-dasharray="2.5 2.5" opacity="0.45" />
-        <text x="12.5" y="20.5" font-family="'Courier Prime', monospace" font-size="10" font-weight="700" fill="var(--stamp-red, #c91818)" text-anchor="middle">★</text>
-        <text x="133.5" y="20.5" font-family="'Courier Prime', monospace" font-size="10" font-weight="700" fill="var(--stamp-red, #c91818)" text-anchor="middle">★</text>
-        <text x="73" y="21" font-family="'Barlow Condensed', 'Bebas Neue', sans-serif" font-weight="800" font-size="16" letter-spacing="0.26em" fill="currentColor" text-anchor="middle">KEEPSAKE</text>
+        <rect x="4" y="4" width="138" height="24" rx="1" stroke="currentColor" stroke-width="0.75"
+          stroke-dasharray="2.5 2.5" opacity="0.45" />
+        <text x="12.5" y="20.5" font-family="'Courier Prime', monospace" font-size="10" font-weight="700"
+          fill="var(--stamp-red, #c91818)" text-anchor="middle">★</text>
+        <text x="133.5" y="20.5" font-family="'Courier Prime', monospace" font-size="10" font-weight="700"
+          fill="var(--stamp-red, #c91818)" text-anchor="middle">★</text>
+        <text x="73" y="21" font-family="'Barlow Condensed', 'Bebas Neue', sans-serif" font-weight="800" font-size="16"
+          letter-spacing="0.26em" fill="currentColor" text-anchor="middle">KEEPSAKE</text>
         <circle cx="1" cy="16" r="2.5" fill="var(--bg-page, #f3f2ee)" stroke="currentColor" stroke-width="1" />
         <circle cx="145" cy="16" r="2.5" fill="var(--bg-page, #f3f2ee)" stroke="currentColor" stroke-width="1" />
       </svg>
@@ -233,7 +254,8 @@
     <!-- Action Toolbar -->
     <div class="editor-toolbar">
       <button type="button" id="btn-add-item" class="btn btn-outline" style="flex: 1;">+ ADD LINE ITEM</button>
-      <button type="button" id="btn-save-image-create" class="btn btn-outline btn-save-image" style="flex: 1;"><span class="save-image-icon">⬇</span> SAVE AS IMAGE</button>
+      <button type="button" id="btn-save-image-create" class="btn btn-outline btn-save-image" style="flex: 1;"><span
+          class="save-image-icon">⬇</span> SAVE AS IMAGE</button>
       <button type="button" id="btn-generate-link" class="btn btn-solid" style="flex: 2;">GENERATE SHARE LINK</button>
     </div>
 
@@ -256,12 +278,12 @@
   </main>
 
   <script type="module">
-    import { renderReceipt } from './src/formats/receipt.js';
-    import { renderTicket } from './src/formats/ticket.js';
-    import { renderTelegram } from './src/formats/telegram.js';
-    import { renderJukebox } from './src/formats/jukebox.js';
-    import { renderVinyl } from './src/formats/vinyl.js';
-    import { saveArtifactAsImage } from './src/components/save-image.js';
+    import { renderReceipt } from './src/formats/receipt.js?v=5';
+    import { renderTicket } from './src/formats/ticket.js?v=5';
+    import { renderTelegram } from './src/formats/telegram.js?v=5';
+    import { renderJukebox } from './src/formats/jukebox.js?v=5';
+    import { renderVinyl } from './src/formats/vinyl.js?v=5';
+    import { saveArtifactAsImage } from './src/components/save-image.js?v=5';
 
     let activeFormat = 'receipt';
     const mount = document.getElementById('paper-mount');
@@ -272,10 +294,24 @@
     const btnCopy = document.getElementById('btn-copy-link');
     const btnOpen = document.getElementById('btn-open-link');
 
-    // Unicode safe Base64 encoder
+    // Robust URL-safe UTF-8 Base64 encoder
     function encodePayload(obj) {
-      const jsonStr = JSON.stringify(obj);
-      return btoa(unescape(encodeURIComponent(jsonStr)));
+      try {
+        const jsonStr = JSON.stringify(obj);
+        const utf8Bytes = new TextEncoder().encode(jsonStr);
+        let binary = '';
+        const len = utf8Bytes.byteLength;
+        for (let i = 0; i < len; i++) {
+          binary += String.fromCharCode(utf8Bytes[i]);
+        }
+        return btoa(binary)
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+      } catch (e) {
+        console.error('encodePayload failed, using fallback:', e);
+        return encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(obj)))));
+      }
     }
 
     // Default Seed Data (Dhaka Themed)
@@ -283,63 +319,63 @@
       receipt: {
         id: 'DHK-1971-0815',
         header: {
-          title: 'PURAN DHAKA CHATPATI HOUSE',
-          subtitle: 'MEMORY & MOMENT REGISTER',
-          address: 'Old Dhaka, Nawabpur Road\nDhaka-1100, Bangladesh',
+          title: 'PURAN DHAKA CHOTPOTI & CHA',
+          subtitle: 'TABLE 4 • EVENING REGISTER',
+          address: 'Nawabpur Road, Puran Dhaka\nDhaka-1100, Bangladesh',
           date: '15 NOVEMBER 2024',
-          time: 'Maghrib – Esha'
+          time: 'Dusk / 6:15 PM'
         },
         rows: [
-          { label: 'Fuchka by the lake', value: 'Priceless' },
-          { label: 'Rickshaw ride in the rain', value: 'Priceless' },
-          { label: 'Adda over cha at Dhaka University', value: 'Priceless' },
-          { label: 'Getting stuck in Dhaka traffic together', value: 'Priceless' }
+          { label: 'Special Tok-Jhal Fuchka (2 plates)', value: '160.00' },
+          { label: 'Extra Tetul Tok with roasted chili', value: '20.00' },
+          { label: 'Malai Cha (Clay cups)', value: '30.00' },
+          { label: 'Rickshaw fare from Curzon Hall', value: '80.00' }
         ],
         footer: {
-          total: 'Priceless',
-          note: 'Thank you for sharing the warmth of Old Dhaka with me.\nNo refunds on cherished memories.'
+          total: '290.00 TK',
+          note: 'Left my umbrella in your bag after the rain. Keep it until Thursday.'
         },
         tearReveal: {
           label: 'TEAR HERE FOR A SECRET',
-          hiddenContent: '★ SECRET NOTE ★\nChol, kal abar dekha hobe? Same jaigay, same shomoy.'
+          hiddenContent: '★ NOTE ★\nSame tea stall by Shahid Minar on Thursday at 6?'
         }
       },
       ticket: {
-        id: 'DHK-METRO-07',
+        id: 'MRT-LINE6-08',
         header: {
-          eventTitle: 'ONE-WAY TICKET TO A DATE',
-          org: 'DHAKA METRO ROMANCE LINE'
+          eventTitle: 'EVENING COMMUTE & ADDA PASS',
+          org: 'DHAKA MASS RAPID TRANSIT • LINE 6'
         },
         fields: {
           passenger: 'XXXX',
-          from: 'XXXX',
-          to: 'XXXX',
-          date: 'TONIGHT',
-          time: '7:30 PM',
-          seat: 'Window seat, obviously',
-          gate: 'Gulshan 2 Circle',
-          flight: 'CNG-88',
-          fare: 'COMPLIMENTARY'
+          from: 'AGARGAON STATION',
+          to: 'SHAHBAGH',
+          date: 'FRIDAY',
+          time: '5:45 PM',
+          seat: 'Coach 3 • Near the window',
+          gate: 'Exit 2 (National Museum)',
+          flight: 'MRT-06',
+          fare: 'SINGLE RIDE'
         },
         stub: {
-          label: 'TEAR TO ACCEPT THE RIDE',
+          label: 'DETACH STUB TO CONFIRM',
           perforationOrientation: 'vertical',
-          confirmationMessage: '✓ DATE ACCEPTED: SEE YOU AT GULSHAN 2!'
+          confirmationMessage: '✓ CONFIRMED: TEA AT SHAHBAGH AFTER THE COMMUTE'
         }
       },
       telegram: {
-        id: 'TEL-DHAKA-1952',
+        id: 'TEL-DHAKA-1968',
         fields: {
-          service: 'DHAKA TELEGRAPH & POSTAL SERVICE',
-          origin: 'OLD DHAKA STATION #7',
-          date: '15-NOV-2024',
-          to: 'XXX - DHANMONDI 27, DHAKA',
-          from: 'SAMIR'
+          service: 'EAST BENGAL TELEGRAPH & CABLE CO.',
+          origin: 'PURAN DHAKA RELAY #4',
+          date: '18-NOV-1968',
+          to: 'XXXX, ROAD 27, DHANMONDI, DHAKA',
+          from: 'XXXX'
         },
-        body: 'MISS YOUR VOICE STOP COME OVER FOR CHA STOP BRING JOLPAI ACHAR STOP WILL BE WAITING AT THE ROOFTOP STOP',
+        body: 'RAIN STOPPED NEAR CURZON STOP FOUND THAT OLD POETRY BOOK WE TALKED ABOUT STOP TEA AT 6 STOP',
         pullTab: {
           label: 'TEAR CIPHER SEAL',
-          hiddenContent: '★ DECODED CIPHER ★\nI saved the last slice of bakarkhani just for you.'
+          hiddenContent: '★ CIPHER DISPATCH ★\nSaved two fresh bakarkhanis from the morning batch.'
         }
       },
       jukebox: {
@@ -350,7 +386,7 @@
         side: 'A-SIDE • 45 RPM • HI-FI',
         dedication: {
           label: 'TEAR FOR DEDICATION',
-          hiddenContent: '★ DEDICATION ★\nFor that rainy evening in Dhanmondi when this song was playing on your earphones.'
+          hiddenContent: '★ DEDICATION ★\nFor sharing your left earphone while waiting out the thunderstorm at TSC.'
         }
       },
       vinyl: {
@@ -360,8 +396,8 @@
         catalog: 'DHK-45-RPM',
         side: 'SIDE A • 45 RPM',
         company: 'DHAKA GRAMOPHONE RECORDS',
-        trackUrl: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
-        hiddenMessage: '★ HIDDEN TRACK NOTE ★\nDedicated to the quiet tea stalls of Dhanmondi Lake at sunset.'
+        trackUrl: 'https://open.spotify.com/track/1g1iF9zlzJUpVDTUaCOpp1?si=21b63b896ad34d8a',
+        hiddenMessage: '★ SLEEVE NOTE ★\nThe acoustic recording from 2005. Play it on the quiet walk home.'
       }
     };
 
@@ -425,6 +461,74 @@
       }
     }
 
+    function syncFields(selector, newText, sourceEl) {
+      if (newText === undefined || newText === null) return;
+      document.querySelectorAll(selector).forEach(target => {
+        if (target !== sourceEl && target.textContent !== newText) {
+          target.textContent = newText;
+        }
+      });
+    }
+
+    function syncArtist(newText, sourceEl) {
+      syncFields([
+        '.jukebox-artist',
+        '.paper--jukebox h3.header-sans',
+        '.paper--jukebox h3',
+        '.vinyl-sleeve-artist',
+        '.vinyl-window-artist',
+        '.vinyl-disc-artist',
+        '.paper--vinyl div[style*="border-top"] .mono.bold'
+      ].join(', '), newText, sourceEl);
+    }
+
+    function syncSongTitle(newText, sourceEl) {
+      syncFields([
+        '.jukebox-title',
+        '.paper--jukebox div[style*="font-size: 1.15rem"]',
+        '.vinyl-sleeve-title',
+        '.vinyl-window-title',
+        '.vinyl-disc-title',
+        '.paper--vinyl div[style*="border-top"] .header-sans'
+      ].join(', '), newText, sourceEl);
+    }
+
+    function attachSync(el, syncFn) {
+      if (!el) return;
+      el.contentEditable = 'true';
+      const handler = () => {
+        const text = el.textContent.trim();
+        syncFn(text, el);
+      };
+      ['input', 'keyup', 'blur', 'paste'].forEach(evt => {
+        el.addEventListener(evt, () => setTimeout(handler, 0));
+      });
+    }
+
+    function syncTicketPassenger(newText, sourceEl) {
+      syncFields('.ticket-passenger, .ticket-stub-passenger', newText, sourceEl);
+    }
+
+    function syncTicketFlight(newFlight, sourceEl) {
+      syncFields('.ticket-flight', newFlight, sourceEl);
+      const stubFlightSeat = document.querySelector('.ticket-stub-flight-seat');
+      const gateSeat = document.querySelector('.ticket-gate-seat');
+      if (stubFlightSeat && stubFlightSeat !== sourceEl) {
+        const parts = stubFlightSeat.textContent.split('•');
+        const seat = parts.length > 1 ? parts.slice(1).join('•').trim() : (gateSeat ? gateSeat.textContent.split('•').slice(1).join('•').trim() : '');
+        stubFlightSeat.textContent = seat ? `${newFlight} • ${seat}` : newFlight;
+      }
+    }
+
+    function syncTicketSeat(newSeat, sourceEl) {
+      const stubFlightSeat = document.querySelector('.ticket-stub-flight-seat');
+      const flightEl = document.querySelector('.ticket-flight');
+      if (stubFlightSeat && stubFlightSeat !== sourceEl) {
+        const fl = flightEl ? flightEl.textContent.trim() : 'SZ818';
+        stubFlightSeat.textContent = newSeat ? `${fl} • ${newSeat}` : fl;
+      }
+    }
+
     function makePaperEditable(paperEl, format) {
       if (format === 'receipt') {
         // 1. Title
@@ -440,13 +544,11 @@
         }
 
         // 3. Tabular Row items & prices
-        paperEl.querySelectorAll('.tabular-label, .tabular-value').forEach(el => {
-          el.contentEditable = 'true';
-        });
-
-        // 4. Item row delete buttons
-        paperEl.querySelectorAll('.tabular-row').forEach(row => {
-          if (!row.classList.contains('bold') && !row.querySelector('.btn-delete-row')) {
+        paperEl.querySelectorAll('.tabular-row:not(.bold)').forEach(row => {
+          row.querySelectorAll('.tabular-label, .tabular-value').forEach(el => {
+            el.contentEditable = 'true';
+          });
+          if (!row.querySelector('.btn-delete-row')) {
             const btnDel = document.createElement('button');
             btnDel.type = 'button';
             btnDel.className = 'btn-delete-row';
@@ -460,77 +562,147 @@
           }
         });
 
-        // 5. Total
+        // 4. Totals
         const totalEl = paperEl.querySelector('.tabular-row.bold .tabular-value');
         if (totalEl) totalEl.contentEditable = 'true';
 
-        // 6. Footer Note
-        const noteEl = paperEl.querySelector('.receipt-tear-slip > .mono');
+        // 5. Footer Note
+        const noteEl = paperEl.querySelector('.receipt-tear-slip > .mono')
+          || paperEl.querySelector('.mono.text-center');
         if (noteEl) noteEl.contentEditable = 'true';
 
-        // 7. Secret Reveal Content (Visible in editor with indicator!)
-        const revealContainer = paperEl.querySelector('.receipt-reveal-content');
-        if (revealContainer) {
-          revealContainer.style.display = 'block';
-          if (!revealContainer.querySelector('.secret-builder-badge')) {
+        // 6. Barcode Digits
+        const barcodeDigitsEl = paperEl.querySelector('.barcode-digits');
+        if (barcodeDigitsEl) barcodeDigitsEl.contentEditable = 'true';
+
+        // 7. Tear Secret Content (Make visible in editor mode with label!)
+        const tearSecret = paperEl.querySelector('.receipt-reveal-content')
+          || paperEl.querySelector('.receipt-secret-container');
+        if (tearSecret) {
+          tearSecret.style.display = 'block';
+          if (!tearSecret.querySelector('.secret-builder-badge')) {
             const badge = document.createElement('span');
             badge.className = 'secret-builder-badge';
             badge.textContent = '★ SECRET NOTE (HIDDEN UNTIL TORN) ★';
-            revealContainer.insertBefore(badge, revealContainer.firstChild);
+            tearSecret.insertBefore(badge, tearSecret.firstChild);
           }
-          const secretText = revealContainer.querySelector('.mono');
+          const secretText = tearSecret.querySelector('.mono');
           if (secretText) secretText.contentEditable = 'true';
         }
-
       } else if (format === 'ticket') {
-        // 1. Organization & Event Title
-        const orgEl = paperEl.querySelector('.paper-piece--primary .mono.bold');
+        // 1. Org Header
+        const orgEl = paperEl.querySelector('.ticket-org')
+          || paperEl.querySelector('.tear-piece--primary .mono.bold')
+          || paperEl.querySelector('.paper-piece--primary .mono.bold');
         if (orgEl) orgEl.contentEditable = 'true';
 
-        const eventTitleEl = paperEl.querySelector('.paper-piece--primary .header-sans');
+        // 2. Event Title
+        const eventTitleEl = paperEl.querySelector('.ticket-event-title')
+          || paperEl.querySelector('.tear-piece--primary .header-sans')
+          || paperEl.querySelector('.paper-piece--primary .header-sans');
         if (eventTitleEl) eventTitleEl.contentEditable = 'true';
 
-        // 2. Flight Code
-        const flightEl = paperEl.querySelectorAll('.header-sans')[1];
-        if (flightEl) flightEl.contentEditable = 'true';
+        // 3. Flight Code (top right badge)
+        const flightEl = paperEl.querySelector('.ticket-flight')
+          || paperEl.querySelectorAll('.header-sans')[1];
+        if (flightEl) {
+          attachSync(flightEl, (val, src) => syncTicketFlight(val, src));
+        }
 
-        // 3. Passenger, From, To
-        const grid1 = paperEl.querySelector('div[style*="grid-template-columns: 1.8fr 1.1fr 1.1fr"]');
-        if (grid1) {
-          grid1.querySelectorAll('.header-sans').forEach(el => {
-            el.contentEditable = 'true';
+        // 4. Passenger Name (Main ticket & Stub ticket synced!)
+        const passengerEl = paperEl.querySelector('.ticket-passenger')
+          || paperEl.querySelector('div[style*="grid-template-columns: 1.8fr 1.1fr 1.1fr"] .header-sans');
+        if (passengerEl) {
+          attachSync(passengerEl, syncTicketPassenger);
+        }
+
+        // 5. From & To
+        const fromEl = paperEl.querySelector('.ticket-from')
+          || paperEl.querySelectorAll('div[style*="grid-template-columns: 1.8fr 1.1fr 1.1fr"] .header-sans')[1];
+        if (fromEl) fromEl.contentEditable = 'true';
+
+        const toEl = paperEl.querySelector('.ticket-to')
+          || paperEl.querySelectorAll('div[style*="grid-template-columns: 1.8fr 1.1fr 1.1fr"] .header-sans')[2];
+        if (toEl) toEl.contentEditable = 'true';
+
+        // 6. Date, Time, Gate/Seat, Fare
+        const dateEl = paperEl.querySelector('.ticket-date')
+          || paperEl.querySelectorAll('div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] .mono.bold')[0];
+        if (dateEl) {
+          attachSync(dateEl, (val, src) => {
+            const flight = paperEl.querySelector('.ticket-flight')?.textContent.trim() || 'SZ818';
+            const barcodeDigits = paperEl.querySelector('.barcode-digits');
+            if (barcodeDigits) barcodeDigits.textContent = `${flight}-${val}`.replace(/[^A-Za-z0-9-]/g, '');
           });
         }
 
-        // 4. Date, Time, Gate/Seat, Fare
-        const grid2 = paperEl.querySelector('div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"]');
-        if (grid2) {
-          grid2.querySelectorAll('.mono.bold:not([style*="font-size: 0.575rem"]), .header-sans').forEach(el => {
-            el.contentEditable = 'true';
+        const timeEl = paperEl.querySelector('.ticket-time')
+          || paperEl.querySelectorAll('div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] .mono.bold')[1];
+        if (timeEl) timeEl.contentEditable = 'true';
+
+        const gateSeatEl = paperEl.querySelector('.ticket-gate-seat')
+          || paperEl.querySelectorAll('div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] .mono.bold')[2];
+        if (gateSeatEl) {
+          attachSync(gateSeatEl, (val, src) => {
+            const parts = val.split('•').map(s => s.trim());
+            const seat = parts.length > 1 ? parts.slice(1).join(' • ') : parts[0];
+            syncTicketSeat(seat, src);
           });
         }
 
-        // 5. Stub Confirmation Note (Visible in editor with indicator!)
-        const stubConfirm = paperEl.querySelector('.ticket-confirm-tag');
-        if (stubConfirm) {
-          stubConfirm.style.display = 'block';
-          if (!stubConfirm.querySelector('.secret-builder-badge')) {
+        const fareEl = paperEl.querySelector('.ticket-fare')
+          || paperEl.querySelector('div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] .header-sans');
+        if (fareEl) fareEl.contentEditable = 'true';
+
+        // 7. Stub Passenger (Synced with main passenger)
+        const stubPassengerEl = paperEl.querySelector('.ticket-stub-passenger');
+        if (stubPassengerEl) {
+          attachSync(stubPassengerEl, syncTicketPassenger);
+        }
+
+        // 8. Stub Flight / Seat
+        const stubFlightSeatEl = paperEl.querySelector('.ticket-stub-flight-seat');
+        if (stubFlightSeatEl) {
+          attachSync(stubFlightSeatEl, (val, src) => {
+            const parts = val.split('•').map(s => s.trim());
+            if (parts[0]) {
+              const fl = paperEl.querySelector('.ticket-flight');
+              if (fl && fl.textContent !== parts[0]) fl.textContent = parts[0];
+            }
+            if (parts[1]) {
+              const gs = paperEl.querySelector('.ticket-gate-seat');
+              if (gs) {
+                const gsParts = gs.textContent.split('•').map(s => s.trim());
+                const gate = gsParts[0] || 'GATE';
+                gs.textContent = `${gate} • ${parts.slice(1).join(' • ')}`;
+              }
+            }
+          });
+        }
+
+        // 9. Barcode digits
+        const barcodeDigitsEl = paperEl.querySelector('.barcode-digits');
+        if (barcodeDigitsEl) barcodeDigitsEl.contentEditable = 'true';
+
+        // 10. Confirmation secret tag
+        const confirmTag = paperEl.querySelector('.ticket-confirm-tag');
+        if (confirmTag) {
+          confirmTag.style.display = 'block';
+          if (!confirmTag.querySelector('.secret-builder-badge')) {
             const badge = document.createElement('span');
             badge.className = 'secret-builder-badge';
-            badge.style.fontSize = '0.55rem';
-            badge.textContent = '★ STUB CONFIRMATION (REVEALED ON TEAR) ★';
-            stubConfirm.insertBefore(badge, stubConfirm.firstChild);
+            badge.textContent = '★ CONFIRMATION (HIDDEN ON STUB) ★';
+            confirmTag.insertBefore(badge, confirmTag.firstChild);
           }
-          const confirmText = stubConfirm.querySelector('.mono');
+          const confirmText = confirmTag.querySelector('.mono');
           if (confirmText) confirmText.contentEditable = 'true';
         }
-
       } else if (format === 'telegram') {
-        // 1. Service Letterhead Title
+        // 1. Service Name
         const serviceEl = paperEl.querySelector('div[style*="border: 2px solid"] .header-sans');
         if (serviceEl) serviceEl.contentEditable = 'true';
 
-        // 2. Origin Station & Filed Date
+        // 2. Origin & Date
         const originGrid = paperEl.querySelector('div[style*="grid-template-columns: 1fr 1fr"]');
         if (originGrid) {
           originGrid.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])').forEach(el => {
@@ -538,7 +710,7 @@
           });
         }
 
-        // 3. Recipient Address
+        // 3. To Block
         const toBlock = paperEl.querySelector('div[style*="margin-bottom: 0.75rem"] .mono:nth-child(2)');
         if (toBlock) toBlock.contentEditable = 'true';
 
@@ -546,11 +718,11 @@
         const messageText = paperEl.querySelector('.telegram-message-box div');
         if (messageText) messageText.contentEditable = 'true';
 
-        // 5. Sender Signature
+        // 5. Sender Name
         const senderLine = paperEl.querySelector('div[style*="justify-content: space-between"] .mono.bold');
         if (senderLine) senderLine.contentEditable = 'true';
 
-        // 6. Cipher Pull-Tab Secret (Visible in editor with indicator!)
+        // 6. Pull tab secret cipher (Visible in editor with badge)
         const cipherBox = paperEl.querySelector('.telegram-hidden-cipher');
         if (cipherBox) {
           cipherBox.style.display = 'block';
@@ -565,21 +737,26 @@
         }
       } else if (format === 'jukebox') {
         // 1. Track Code (B-7)
-        const codeEl = paperEl.querySelector('.paper-piece--primary span[style*="font-size: 2.75rem"]')
+        const codeEl = paperEl.querySelector('.jukebox-code')
+          || paperEl.querySelector('.paper-piece--primary span[style*="font-size: 2.75rem"]')
           || paperEl.querySelector('span[style*="font-size: 2.75rem"]');
         if (codeEl) codeEl.contentEditable = 'true';
 
         // 2. Artist Name
-        const artistEl = paperEl.querySelector('h3.header-sans');
-        if (artistEl) artistEl.contentEditable = 'true';
+        const artistEl = paperEl.querySelector('.jukebox-artist') || paperEl.querySelector('h3.header-sans') || paperEl.querySelector('h3');
+        if (artistEl) {
+          attachSync(artistEl, syncArtist);
+        }
 
         // 3. Side / RPM Info
-        const sideEl = paperEl.querySelector('span[style*="letter-spacing: 0.12em"]');
+        const sideEl = paperEl.querySelector('.jukebox-side') || paperEl.querySelector('span[style*="letter-spacing: 0.12em"]');
         if (sideEl) sideEl.contentEditable = 'true';
 
         // 4. Song Title
-        const titleEl = paperEl.querySelector('div[style*="font-size: 1.15rem"]');
-        if (titleEl) titleEl.contentEditable = 'true';
+        const titleEl = paperEl.querySelector('.jukebox-title') || paperEl.querySelector('div[style*="font-size: 1.15rem"]');
+        if (titleEl) {
+          attachSync(titleEl, syncSongTitle);
+        }
 
         // 5. Dedication Secret Content (Visible in editor with indicator!)
         const dedicationBox = paperEl.querySelector('.jukebox-dedication-content');
@@ -595,25 +772,47 @@
           if (dedicationText) dedicationText.contentEditable = 'true';
         }
       } else if (format === 'vinyl') {
-        // 1. Company Name
-        const companyEl = paperEl.querySelector('.paper--vinyl .header-sans');
-        if (companyEl) companyEl.contentEditable = 'true';
+        // 1. Company Name (Sleeve header & Disc center label)
+        const companyEls = [
+          paperEl.querySelector('.vinyl-sleeve-company') || paperEl.querySelector('.paper--vinyl .header-sans'),
+          paperEl.querySelector('.vinyl-disc-company')
+        ].filter(Boolean);
+        companyEls.forEach(el => {
+          attachSync(el, (text, src) => syncFields('.vinyl-sleeve-company, .vinyl-disc-company', text, src));
+        });
 
         // 2. Catalog ID
-        const catalogEl = paperEl.querySelector('.paper--vinyl .text-right .header-sans');
+        const catalogEl = paperEl.querySelector('.vinyl-sleeve-catalog') || paperEl.querySelector('.paper--vinyl .text-right .header-sans');
         if (catalogEl) catalogEl.contentEditable = 'true';
 
-        // 3. Side / RPM
-        const sideEl = paperEl.querySelector('.paper--vinyl .text-right .mono');
-        if (sideEl) sideEl.contentEditable = 'true';
+        // 3. Side / RPM (Sleeve header & Disc center label)
+        const sideEls = [
+          paperEl.querySelector('.vinyl-sleeve-side') || paperEl.querySelector('.paper--vinyl .text-right .mono'),
+          paperEl.querySelector('.vinyl-disc-side')
+        ].filter(Boolean);
+        sideEls.forEach(el => {
+          attachSync(el, (text, src) => syncFields('.vinyl-sleeve-side, .vinyl-disc-side', text, src));
+        });
 
-        // 4. Song Title (bottom of sleeve)
-        const songTitleEl = paperEl.querySelector('.paper--vinyl div[style*="border-top"] .header-sans');
-        if (songTitleEl) songTitleEl.contentEditable = 'true';
+        // 4. Song Title (Sleeve bottom, small sleeve window label, larger revealed disc label)
+        const songTitleEls = [
+          paperEl.querySelector('.vinyl-sleeve-title') || paperEl.querySelector('.paper--vinyl div[style*="border-top"] .header-sans'),
+          paperEl.querySelector('.vinyl-window-title'),
+          paperEl.querySelector('.vinyl-disc-title')
+        ].filter(Boolean);
+        songTitleEls.forEach(el => {
+          attachSync(el, syncSongTitle);
+        });
 
-        // 5. Artist Name (bottom of sleeve)
-        const artistEl = paperEl.querySelector('.paper--vinyl div[style*="border-top"] .mono.bold');
-        if (artistEl) artistEl.contentEditable = 'true';
+        // 5. Artist Name (Sleeve bottom, small sleeve window label, larger revealed disc label)
+        const artistEls = [
+          paperEl.querySelector('.vinyl-sleeve-artist') || paperEl.querySelector('.paper--vinyl div[style*="border-top"] .mono.bold'),
+          paperEl.querySelector('.vinyl-window-artist'),
+          paperEl.querySelector('.vinyl-disc-artist')
+        ].filter(Boolean);
+        artistEls.forEach(el => {
+          attachSync(el, syncArtist);
+        });
 
         // 6. Hidden Message Card (Visible in builder mode with badge!)
         const messageCard = paperEl.querySelector('.vinyl-hidden-message-card');
@@ -633,7 +832,7 @@
 
     // Add item line on receipt
     btnAddItem.addEventListener('click', () => {
-      const rowsContainer = mount.querySelector('.paper-piece--primary .paper-content div[style*="flex-direction: column"]')
+      const rowsContainer = mount.querySelector('.tear-piece--primary .paper-content div[style*="flex-direction: column"]')
         || mount.querySelector('.paper-content div[style*="flex-direction: column"]');
 
       if (rowsContainer) {
@@ -643,14 +842,15 @@
           <span class="tabular-label" contenteditable="true">New Item</span>
           <span class="tabular-leader"></span>
           <span class="tabular-value" contenteditable="true">0.00</span>
-          <button type="button" class="btn-delete-row" title="Remove line">×</button>
+          <button type="button" class="btn-delete-row" title="Remove item line">×</button>
         `;
         row.querySelector('.btn-delete-row').onclick = (e) => {
           e.stopPropagation();
           row.remove();
         };
         rowsContainer.appendChild(row);
-        row.querySelector('.tabular-label').focus();
+        const labelEl = row.querySelector('.tabular-label');
+        if (labelEl) labelEl.focus();
       }
     });
 
@@ -664,35 +864,45 @@
     // Extract current edited data from DOM
     function scrapeEditedData() {
       if (activeFormat === 'receipt') {
-        const title = mount.querySelector('h2.header-sans')?.textContent.trim() || 'PURAN DHAKA CHATPATI HOUSE';
-        const subtitle = mount.querySelector('.text-center .mono.bold')?.textContent.trim() || '';
-        const address = mount.querySelector('.text-center .mono:nth-child(3)')?.innerText.trim() || '';
-        const dateTime = mount.querySelector('.text-center .mono:nth-child(4)')?.textContent.trim() || '';
+        const title = mount.querySelector('h2.header-sans')?.textContent.trim() || 'PURAN DHAKA CHOTPOTI & CHA';
+        const headerDiv = mount.querySelector('.text-center');
+        const headerLines = headerDiv ? Array.from(headerDiv.querySelectorAll('.mono')).map(el => el.textContent.trim()) : [];
+        const subtitle = headerLines[0] || 'TABLE 4 • EVENING REGISTER';
+        const address = headerLines[1] || 'Nawabpur Road, Puran Dhaka\nDhaka-1100, Bangladesh';
+        const dateTime = headerLines[2] || '15 NOVEMBER 2024 • Dusk / 6:15 PM';
 
         const dateParts = dateTime.split('•').map(s => s.trim());
+        const date = dateParts[0] || '15 NOVEMBER 2024';
+        const time = dateParts[1] || 'Dusk / 6:15 PM';
 
-        const rows = Array.from(mount.querySelectorAll('.tabular-row:not(.bold)')).map(r => ({
-          label: r.querySelector('.tabular-label')?.textContent.trim() || '',
-          value: r.querySelector('.tabular-value')?.textContent.trim() || ''
-        })).filter(r => r.label.length > 0);
+        const rows = [];
+        mount.querySelectorAll('.tabular-row:not(.bold)').forEach(r => {
+          const label = r.querySelector('.tabular-label')?.textContent.trim();
+          const val = r.querySelector('.tabular-value')?.textContent.trim();
+          if (label || val) {
+            rows.push({ label: label || 'Item', value: val || '0.00' });
+          }
+        });
 
-        const total = mount.querySelector('.tabular-row.bold .tabular-value')?.textContent.trim() || 'Priceless';
-        const note = mount.querySelector('.receipt-tear-slip > .mono')?.innerText.trim() || '';
+        const total = mount.querySelector('.tabular-row.bold .tabular-value')?.textContent.trim() || '290.00 TK';
+        const note = mount.querySelector('.receipt-tear-slip > .mono')?.innerText.trim()
+          || defaultData.receipt.footer.note;
         const secret = mount.querySelector('.receipt-reveal-content .mono')?.innerText.trim() || '';
+        const barcodeId = mount.querySelector('.barcode-digits')?.textContent.trim() || defaultData.receipt.id;
 
         return {
-          id: 'RCPT-' + Date.now().toString().slice(-8),
+          id: barcodeId,
           header: {
             title: title,
-            subtitle: subtitle || 'MEMORY & MOMENT REGISTER',
-            address: address || 'Old Dhaka, Nawabpur Road\nDhaka-1100, Bangladesh',
-            date: dateParts[0] || '15 NOVEMBER 2024',
-            time: dateParts[1] || 'Maghrib – Esha'
+            subtitle: subtitle,
+            address: address,
+            date: date,
+            time: time
           },
           rows: rows.length > 0 ? rows : defaultData.receipt.rows,
           footer: {
             total: total,
-            note: note || defaultData.receipt.footer.note
+            note: note
           },
           tearReveal: {
             label: 'TEAR HERE FOR A SECRET',
@@ -700,26 +910,40 @@
           }
         };
       } else if (activeFormat === 'ticket') {
-        const org = mount.querySelector('.paper-piece--primary .mono.bold')?.textContent.trim() || 'DHAKA METRO ROMANCE LINE';
-        const eventTitle = mount.querySelector('.paper-piece--primary .header-sans')?.textContent.trim() || 'ONE-WAY TICKET TO A DATE';
-        const flight = mount.querySelectorAll('.header-sans')[1]?.textContent.trim() || 'CNG-88';
+        const org = mount.querySelector('.ticket-org')?.textContent.trim()
+          || mount.querySelector('.tear-piece--primary .mono.bold')?.textContent.trim()
+          || 'DHAKA MASS RAPID TRANSIT • LINE 6';
+        const eventTitle = mount.querySelector('.ticket-event-title')?.textContent.trim()
+          || mount.querySelector('.tear-piece--primary .header-sans')?.textContent.trim()
+          || 'EVENING COMMUTE & ADDA PASS';
+        const flight = mount.querySelector('.ticket-flight')?.textContent.trim()
+          || mount.querySelectorAll('.header-sans')[1]?.textContent.trim()
+          || 'MRT-06';
 
-        const grid1 = mount.querySelector('div[style*="grid-template-columns: 1.8fr 1.1fr 1.1fr"]');
-        const passenger = grid1?.querySelectorAll('.header-sans')[0]?.textContent.trim() || 'XXXX';
-        const from = grid1?.querySelectorAll('.header-sans')[1]?.textContent.trim() || 'XXXX';
-        const to = grid1?.querySelectorAll('.header-sans')[2]?.textContent.trim() || 'XXXX';
+        const passenger = mount.querySelector('.ticket-passenger')?.textContent.trim()
+          || mount.querySelector('.ticket-stub-passenger')?.textContent.trim()
+          || 'XXXX';
+        const from = mount.querySelector('.ticket-from')?.textContent.trim() || 'XXXX';
+        const to = mount.querySelector('.ticket-to')?.textContent.trim() || 'XXXX';
 
-        const grid2 = mount.querySelector('div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"]');
-        const date = grid2?.querySelectorAll('.mono.bold')[0]?.textContent.trim() || 'TONIGHT';
-        const time = grid2?.querySelectorAll('.mono.bold')[1]?.textContent.trim() || '7:30 PM';
-        const gateSeat = grid2?.querySelectorAll('.mono.bold')[2]?.textContent.trim() || 'Gulshan 2 Circle • Window seat, obviously';
-        const fare = grid2?.querySelector('.header-sans')?.textContent.trim() || 'COMPLIMENTARY';
+        const date = mount.querySelector('.ticket-date')?.textContent.trim() || 'FRIDAY';
+        const time = mount.querySelector('.ticket-time')?.textContent.trim() || '5:45 PM';
+        const gateSeat = mount.querySelector('.ticket-gate-seat')?.textContent.trim()
+          || 'Exit 2 (National Museum) • Coach 3 • Near the window';
+        const fare = mount.querySelector('.ticket-fare')?.textContent.trim() || 'SINGLE RIDE';
 
         const gateParts = gateSeat.split('•').map(s => s.trim());
-        const confirmMsg = mount.querySelector('.ticket-confirm-tag .mono')?.textContent.trim() || '✓ DATE ACCEPTED: SEE YOU AT GULSHAN 2!';
+        const gate = gateParts[0] || 'Exit 2 (National Museum)';
+        const seat = gateParts.length > 1 ? gateParts.slice(1).join(' • ') : 'Coach 3 • Near the window';
+
+        const confirmMsg = mount.querySelector('.ticket-confirm-tag .mono')?.textContent.trim()
+          || '✓ CONFIRMED: TEA AT SHAHBAGH AFTER THE COMMUTE';
+
+        const barcodeId = mount.querySelector('.barcode-digits')?.textContent.trim()
+          || `${flight}-${date}`;
 
         return {
-          id: `${flight}-${date}`,
+          id: barcodeId,
           header: {
             eventTitle: eventTitle,
             org: org
@@ -730,28 +954,28 @@
             to: to,
             date: date,
             time: time,
-            seat: gateParts[1] || 'Window seat, obviously',
-            gate: gateParts[0] || 'Gulshan 2 Circle',
+            seat: seat,
+            gate: gate,
             flight: flight,
             fare: fare
           },
           stub: {
-            label: 'TEAR TO ACCEPT THE RIDE',
+            label: 'DETACH STUB TO CONFIRM',
             perforationOrientation: 'vertical',
             confirmationMessage: confirmMsg
           }
         };
       } else if (activeFormat === 'telegram') {
-        const service = mount.querySelector('div[style*="border: 2px solid"] .header-sans')?.textContent.trim() || 'DHAKA TELEGRAPH & POSTAL SERVICE';
+        const service = mount.querySelector('div[style*="border: 2px solid"] .header-sans')?.textContent.trim() || 'EAST BENGAL TELEGRAPH & CABLE CO.';
 
         const originGrid = mount.querySelector('div[style*="grid-template-columns: 1fr 1fr"]');
-        const origin = originGrid?.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])')[0]?.textContent.trim() || 'OLD DHAKA STATION #7';
-        const date = originGrid?.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])')[1]?.textContent.trim() || '15-NOV-2024';
+        const origin = originGrid?.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])')[0]?.textContent.trim() || 'PURAN DHAKA RELAY #4';
+        const date = originGrid?.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])')[1]?.textContent.trim() || '18-NOV-1968';
 
-        const to = mount.querySelector('div[style*="margin-bottom: 0.75rem"] .mono:nth-child(2)')?.textContent.trim() || 'XXX - DHANMONDI 27, DHAKA';
-        const body = mount.querySelector('.telegram-message-box div')?.textContent.trim() || 'MISS YOUR VOICE STOP COME OVER FOR CHA STOP';
+        const to = mount.querySelector('div[style*="margin-bottom: 0.75rem"] .mono:nth-child(2)')?.textContent.trim() || 'XXXX, ROAD 27, DHANMONDI, DHAKA';
+        const body = mount.querySelector('.telegram-message-box div')?.textContent.trim() || 'RAIN STOPPED NEAR CURZON STOP FOUND THAT OLD POETRY BOOK WE TALKED ABOUT STOP TEA AT 6 STOP';
 
-        const senderText = mount.querySelector('div[style*="justify-content: space-between"] .mono.bold')?.textContent.replace('SIGNED:', '').trim() || 'SAMIR';
+        const senderText = mount.querySelector('div[style*="justify-content: space-between"] .mono.bold')?.textContent.replace('SIGNED:', '').trim() || 'XXXX';
         const secret = mount.querySelector('.telegram-hidden-cipher .mono')?.innerText.trim() || '';
 
         return {
@@ -771,10 +995,17 @@
         };
       } else if (activeFormat === 'combined') {
         // Scrape Jukebox
-        const code = mount.querySelector('.paper--jukebox span[style*="font-size: 2.75rem"]')?.textContent.trim() || 'B-7';
-        const artist = mount.querySelector('.paper--jukebox h3.header-sans')?.textContent.trim() || 'ARNOB';
-        const side = mount.querySelector('.paper--jukebox span[style*="letter-spacing: 0.12em"]')?.textContent.trim() || 'A-SIDE • 45 RPM • HI-FI';
-        const title = mount.querySelector('.paper--jukebox div[style*="font-size: 1.15rem"]')?.textContent.trim() || 'SHE JE BOSHE ACHHE';
+        const code = mount.querySelector('.jukebox-code')?.textContent.trim()
+          || mount.querySelector('.paper--jukebox span[style*="font-size: 2.75rem"]')?.textContent.trim() || 'B-7';
+        const artist = mount.querySelector('.jukebox-artist')?.textContent.trim()
+          || mount.querySelector('.paper--jukebox h3.header-sans')?.textContent.trim()
+          || mount.querySelector('.paper--jukebox h3')?.textContent.trim()
+          || mount.querySelector('.vinyl-sleeve-artist')?.textContent.trim() || 'ARNOB';
+        const side = mount.querySelector('.jukebox-side')?.textContent.trim()
+          || mount.querySelector('.paper--jukebox span[style*="letter-spacing: 0.12em"]')?.textContent.trim() || 'A-SIDE • 45 RPM • HI-FI';
+        const title = mount.querySelector('.jukebox-title')?.textContent.trim()
+          || mount.querySelector('.paper--jukebox div[style*="font-size: 1.15rem"]')?.textContent.trim()
+          || mount.querySelector('.vinyl-sleeve-title')?.textContent.trim() || 'SHE JE BOSHE ACHHE';
         const secret = mount.querySelector('.jukebox-dedication-content .mono')?.innerText.trim() || '';
 
         const jukeboxData = {
@@ -790,18 +1021,20 @@
         };
 
         // Scrape Vinyl
-        const company = mount.querySelector('.paper--vinyl .header-sans')?.textContent.trim() || 'DHAKA GRAMOPHONE RECORDS';
-        const catalog = mount.querySelector('.paper--vinyl .text-right .header-sans')?.textContent.trim() || 'DHK-45-RPM';
-        const vinylSide = mount.querySelector('.paper--vinyl .text-right .mono')?.textContent.trim() || 'SIDE A • 45 RPM';
-        const songTitle = mount.querySelector('.paper--vinyl div[style*="border-top"] .header-sans')?.textContent.trim() || 'SHE JE BOSHE ACHHE';
-        const vinylArtist = mount.querySelector('.paper--vinyl div[style*="border-top"] .mono.bold')?.textContent.trim() || 'ARNOB';
+        const company = mount.querySelector('.vinyl-sleeve-company')?.textContent.trim()
+          || mount.querySelector('.paper--vinyl .header-sans')?.textContent.trim() || 'DHAKA GRAMOPHONE RECORDS';
+        const catalog = mount.querySelector('.vinyl-sleeve-catalog')?.textContent.trim()
+          || mount.querySelector('.paper--vinyl .text-right .header-sans')?.textContent.trim() || 'DHK-45-RPM';
+        const vinylSide = mount.querySelector('.vinyl-sleeve-side')?.textContent.trim()
+          || mount.querySelector('.paper--vinyl .text-right .mono')?.textContent.trim() || 'SIDE A • 45 RPM';
         const vinylSecret = mount.querySelector('.vinyl-hidden-message-card .mono')?.innerText.trim() || '';
         const trackUrl = document.getElementById('vinyl-track-input')?.value.trim() || '';
 
+        // Unified shared artist & songTitle for combined flow
         const vinylData = {
           id: 'VINYL-' + catalog.replace(/[^A-Za-z0-9]/g, ''),
-          artist: vinylArtist,
-          songTitle: songTitle,
+          artist: artist,
+          songTitle: title,
           catalog: catalog,
           side: vinylSide,
           company: company,
@@ -836,8 +1069,23 @@
       }
 
       const data = scrapeEditedData();
-      const base64 = encodePayload(data);
-      const shareUrl = `${window.location.origin}${window.location.pathname.replace('create.html', 'view.html')}?format=${activeFormat}&data=${encodeURIComponent(base64)}`;
+      const encodedData = encodePayload(data);
+
+      // Compute correct path to view.html regardless of whether server uses pretty URLs
+      const currentPath = window.location.pathname;
+      let viewPath;
+      if (currentPath.endsWith('create.html')) {
+        viewPath = currentPath.replace(/create\.html$/, 'view.html');
+      } else if (currentPath.endsWith('create')) {
+        viewPath = currentPath.replace(/create$/, 'view.html');
+      } else if (currentPath.endsWith('/')) {
+        viewPath = currentPath + 'view.html';
+      } else {
+        const lastSlash = currentPath.lastIndexOf('/');
+        viewPath = currentPath.substring(0, lastSlash + 1) + 'view.html';
+      }
+
+      const shareUrl = `${window.location.origin}${viewPath}?format=${activeFormat}&data=${encodeURIComponent(encodedData)}`;
 
       shareUrlInput.value = shareUrl;
       btnOpen.href = shareUrl;

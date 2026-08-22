@@ -1,15 +1,15 @@
 {
-  "id": "TEL-DHAKA-1952",
+  "id": "TEL-DHAKA-1968",
   "fields": {
-    "service": "DHAKA TELEGRAPH & POSTAL SERVICE",
-    "origin": "OLD DHAKA STATION #7",
-    "date": "15-NOV-2024",
-    "to": "XXXX - DHANMONDI 27, DHAKA",
-    "from": "SAMIR"
+    "service": "EAST BENGAL TELEGRAPH & CABLE CO.",
+    "origin": "PURAN DHAKA RELAY #4",
+    "date": "18-NOV-1968",
+    "to": "XXXX, ROAD 27, DHANMONDI, DHAKA",
+    "from": "XXXX"
   },
-  "body": "MISS YOUR VOICE STOP COME OVER FOR CHA STOP BRING JOLPAI ACHAR STOP WILL BE WAITING AT THE ROOFTOP STOP",
+  "body": "RAIN STOPPED NEAR CURZON STOP FOUND THAT OLD POETRY BOOK WE TALKED ABOUT STOP TEA AT 6 STOP",
   "pullTab": {
     "label": "TEAR CIPHER SEAL",
-    "hiddenContent": "★ DECODED CIPHER ★\nI saved the last slice of bakarkhani just for you."
+    "hiddenContent": "★ CIPHER DISPATCH ★\nSaved two fresh bakarkhanis from the morning batch."
   }
 }

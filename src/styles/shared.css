@@ -8,29 +8,31 @@
   --font-sans-condensed: 'Barlow Condensed', 'Bebas Neue', 'Arial Narrow', sans-serif;
   --font-display: 'Bebas Neue', 'Barlow Condensed', sans-serif;
 
-  /* App Workspace Theme & Paper Environment */
-  --bg-page: #f3f2ee;
-  --bg-card: #f8f8f5;
-  --bg-input: #fcfcfb;
-  --border-subtle: #dcdad2;
-  --border-dark: #111113;
-  --border-field: #c8c5bc;
+  /* App Workspace Theme & Vintage Archival Paper Environment */
+  --bg-page: #f3eee3;
+  --bg-card: #eae3d2;
+  --bg-input: #fdfaf4;
+  --border-subtle: #d3c8b4;
+  --border-dark: #141312;
+  --border-field: #beaf96;
 
-  --text-muted: #52525b;
-  --text-dark: #111113;
-  --text-dim: #71717a;
+  --text-muted: #534c44;
+  --text-dark: #141312;
+  --text-dim: #7c7265;
 
-  /* Crisp Paper & High-Contrast Ink Tokens */
-  --paper-bg: #fdfdfc;
-  --paper-edge: #eae8e1;
-  --paper-shadow: rgba(0, 0, 0, 0.4);
-  --paper-shadow-soft: rgba(0, 0, 0, 0.1);
+  /* Crisp Paper & High-Contrast Letterpress Ink Tokens */
+  --paper-bg: #fffef9;
+  --paper-edge: #eae0cf;
+  --paper-shadow: rgba(35, 25, 15, 0.35);
+  --paper-shadow-soft: rgba(40, 28, 18, 0.1);
 
-  --ink-black: #0d0d0f;
-  --ink-secondary: #27272a;
-  --ink-faint: #52525b;
-  --ink-rule: #18181b;
-  --stamp-red: #c91818;
+  --ink-black: #121110;
+  --ink-secondary: #2c2824;
+  --ink-faint: #595248;
+  --ink-rule: #221e1a;
+  --stamp-red: #c01e1e;
+  --stamp-red-hover: #a31818;
+  --stamp-red-tint: rgba(192, 30, 30, 0.08);
 }
 
 * {
@@ -41,6 +43,9 @@
 
 body {
   background-color: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, #f9f5ec 0%, #f1eadc 50%, #e6dcc7 100%);
+  background-attachment: fixed;
   color: var(--text-dark);
   font-family: var(--font-mono);
   min-height: 100vh;
@@ -50,16 +55,17 @@ body {
   position: relative;
 }
 
-/* Subtle SVG Paper Grain Noise across page */
+/* Crisp Organic Film & Paper Grain Texture */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  z-index: 999;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   background-repeat: repeat;
+  mix-blend-mode: multiply;
 }
 
 /* ==========================================================================
@@ -305,20 +311,20 @@ body::before {
   isolation: isolate;
 }
 
-/* Subtle SVG Paper Grain Noise */
+/* Crisp Archival Paper Grain Texture */
 .paper::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.055;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   mix-blend-mode: multiply;
 }
 
-/* Soft Crumple & Fold Crease Shadows */
+/* Warm Tactile Crumple & Letterpress Crease Shadows */
 .paper::after {
   content: "";
   position: absolute;
@@ -326,8 +332,8 @@ body::before {
   pointer-events: none;
   z-index: 2;
   background:
-    linear-gradient(125deg, rgba(255, 255, 255, 0.65) 0%, rgba(0, 0, 0, 0.015) 28%, rgba(255, 255, 255, 0.35) 30%, rgba(0, 0, 0, 0.025) 58%, rgba(255, 255, 255, 0.2) 60%, rgba(0, 0, 0, 0.03) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.01) 0%, transparent 8%, transparent 92%, rgba(0, 0, 0, 0.04) 100%);
+    linear-gradient(130deg, rgba(255, 255, 255, 0.75) 0%, rgba(245, 238, 222, 0.15) 25%, rgba(255, 255, 255, 0.45) 30%, rgba(35, 25, 10, 0.025) 58%, rgba(255, 255, 255, 0.25) 62%, rgba(20, 15, 5, 0.035) 100%),
+    linear-gradient(180deg, rgba(40, 30, 10, 0.015) 0%, transparent 10%, transparent 90%, rgba(30, 20, 10, 0.045) 100%);
   mix-blend-mode: multiply;
 }
 
@@ -608,8 +614,8 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.055;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   mix-blend-mode: multiply;
 }
@@ -621,8 +627,8 @@ body::before {
   pointer-events: none;
   z-index: 2;
   background:
-    linear-gradient(125deg, rgba(255, 255, 255, 0.65) 0%, rgba(0, 0, 0, 0.015) 28%, rgba(255, 255, 255, 0.35) 30%, rgba(0, 0, 0, 0.025) 58%, rgba(255, 255, 255, 0.2) 60%, rgba(0, 0, 0, 0.03) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.01) 0%, transparent 8%, transparent 92%, rgba(0, 0, 0, 0.04) 100%);
+    linear-gradient(130deg, rgba(255, 255, 255, 0.75) 0%, rgba(245, 238, 222, 0.15) 25%, rgba(255, 255, 255, 0.45) 30%, rgba(35, 25, 10, 0.025) 58%, rgba(255, 255, 255, 0.25) 62%, rgba(20, 15, 5, 0.035) 100%),
+    linear-gradient(180deg, rgba(40, 30, 10, 0.015) 0%, transparent 10%, transparent 90%, rgba(30, 20, 10, 0.045) 100%);
   mix-blend-mode: multiply;
 }
 
@@ -770,6 +776,14 @@ body::before {
 
 .tearable-paper-container.is-torn .tear-piece--detachable {
   cursor: default;
+  overflow: visible !important;
+  height: auto !important;
+  min-height: auto !important;
+}
+
+.tearable-paper-container.is-torn,
+.tearable-paper-container.is-torn .tearable-inner-wrapper {
+  overflow: visible !important;
 }
 
 /* ==========================================================================

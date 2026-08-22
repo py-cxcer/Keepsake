@@ -1,36 +1,24 @@
 {
   "id": "DHK-1971-0815",
   "header": {
-    "title": "PURAN DHAKA CHATPATI HOUSE",
-    "subtitle": "MEMORY & MOMENT REGISTER",
-    "address": "Old Dhaka, Nawabpur Road\nDhaka-1100, Bangladesh",
+    "title": "PURAN DHAKA CHOTPOTI & CHA",
+    "subtitle": "TABLE 4 • EVENING REGISTER",
+    "address": "Nawabpur Road, Puran Dhaka\nDhaka-1100, Bangladesh",
     "date": "15 NOVEMBER 2024",
-    "time": "Maghrib – Esha"
+    "time": "Dusk / 6:15 PM"
   },
   "rows": [
-    {
-      "label": "Fuchka by the lake",
-      "value": "Priceless"
-    },
-    {
-      "label": "Rickshaw ride in the rain",
-      "value": "Priceless"
-    },
-    {
-      "label": "Adda over cha at Dhaka University",
-      "value": "Priceless"
-    },
-    {
-      "label": "Getting stuck in Dhaka traffic together",
-      "value": "Priceless"
-    }
+    { "label": "Special Tok-Jhal Fuchka (2 plates)", "value": "160.00" },
+    { "label": "Extra Tetul Tok with roasted chili", "value": "20.00" },
+    { "label": "Malai Cha (Clay cups)", "value": "30.00" },
+    { "label": "Rickshaw fare from Curzon Hall", "value": "80.00" }
   ],
   "footer": {
-    "total": "Priceless",
-    "note": "Thank you for sharing the warmth of Old Dhaka with me.\nNo refunds on cherished memories."
+    "total": "290.00 TK",
+    "note": "Left my umbrella in your bag after the rain. Keep it until Thursday."
   },
   "tearReveal": {
     "label": "TEAR HERE FOR A SECRET",
-    "hiddenContent": "★ SECRET NOTE ★\nChol, kal abar dekha hobe? — same jaigay, same shomoy."
+    "hiddenContent": "★ NOTE ★\nSame tea stall by Shahid Minar on Thursday at 6?"
   }
 }

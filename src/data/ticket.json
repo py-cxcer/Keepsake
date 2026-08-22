@@ -1,23 +1,23 @@
 {
-  "id": "DHK-METRO-07",
+  "id": "MRT-LINE6-08",
   "header": {
-    "eventTitle": "ONE-WAY TICKET TO A DATE",
-    "org": "DHAKA METRO ROMANCE LINE"
+    "eventTitle": "EVENING COMMUTE & ADDA PASS",
+    "org": "DHAKA MASS RAPID TRANSIT • LINE 6"
   },
   "fields": {
     "passenger": "XXXX",
-    "from": "XXXX",
-    "to": "XXXX",
-    "date": "TONIGHT",
-    "time": "7:30 PM",
-    "seat": "Window seat, obviously",
-    "gate": "Gulshan 2 Circle",
-    "flight": "CNG-88",
-    "fare": "COMPLIMENTARY"
+    "from": "AGARGAON STATION",
+    "to": "SHAHBAGH",
+    "date": "FRIDAY",
+    "time": "5:45 PM",
+    "seat": "Coach 3 • Near the window",
+    "gate": "Exit 2 (National Museum)",
+    "flight": "MRT-06",
+    "fare": "SINGLE RIDE"
   },
   "stub": {
-    "label": "TEAR TO ACCEPT THE RIDE",
+    "label": "DETACH STUB TO CONFIRM",
     "perforationOrientation": "vertical",
-    "confirmationMessage": "✓ DATE ACCEPTED - SEE YOU AT GULSHAN 2!"
+    "confirmationMessage": "✓ CONFIRMED: TEA AT SHAHBAGH AFTER THE COMMUTE"
   }
 }

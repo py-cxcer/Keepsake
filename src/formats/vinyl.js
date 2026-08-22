@@ -25,27 +25,28 @@ export function buildVinylSleeveHtml(data = {}) {
   return `
     <div style="width: 100%; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid var(--ink-black); padding-bottom: 0.35rem; margin-bottom: 0.5rem;">
       <div>
-        <div class="header-sans" style="font-size: 1rem; letter-spacing: 0.12em; line-height: 1;">${company}</div>
+        <div class="header-sans vinyl-sleeve-company" style="font-size: 1rem; letter-spacing: 0.12em; line-height: 1;">${company}</div>
         <div class="mono bold" style="font-size: 0.55rem; letter-spacing: 0.1em; color: var(--ink-faint); margin-top: 0.15rem;">ORIGINAL 7" MASTER RECORDING</div>
       </div>
       <div class="text-right">
-        <div class="header-sans" style="font-size: 0.95rem; border: 1px solid var(--ink-black); padding: 0.05rem 0.35rem;">${catalog}</div>
-        <div class="mono" style="font-size: 0.55rem; color: var(--ink-faint); margin-top: 0.1rem;">${side}</div>
+        <div class="header-sans vinyl-sleeve-catalog" style="font-size: 0.95rem; border: 1px solid var(--ink-black); padding: 0.05rem 0.35rem;">${catalog}</div>
+        <div class="mono vinyl-sleeve-side" style="font-size: 0.55rem; color: var(--ink-faint); margin-top: 0.1rem;">${side}</div>
       </div>
     </div>
 
     <!-- Center Die-Cut Window (shows center label) -->
     <div class="vinyl-sleeve-window" style="margin: 0.6rem auto;">
       <div style="width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, #c91818 0%, #9e1313 100%); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0.35rem;">
-        <span class="mono bold" style="font-size: 0.45rem; letter-spacing: 0.1em; opacity: 0.85;">7" SINGLE</span>
-        <div class="vinyl-spindle-hole" style="width: 18px; height: 18px; margin: 0.2rem 0;"></div>
-        <span class="header-sans" style="font-size: 0.7rem; letter-spacing: 0.05em; line-height: 1; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${songTitle}</span>
+        
+        <div class="vinyl-spindle-hole" style="width: 18px; height: 18px; margin: 0.15rem 0;"></div>
+        <span class="header-sans vinyl-window-title" style="font-size: 0.7rem; letter-spacing: 0.05em; line-height: 1; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${songTitle}</span>
+        <span class="header-sans vinyl-window-artist" style="font-size: 0.55rem; letter-spacing: 0.04em; color: #fdfdfa; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 0.15rem;">${artist}</span>
       </div>
     </div>
 
     <div style="width: 100%; border-top: 1.5px solid var(--ink-black); padding-top: 0.4rem; margin-top: 0.5rem; text-align: center;">
-      <div class="header-sans" style="font-size: 1.25rem; letter-spacing: 0.06em; line-height: 1.1;">${songTitle}</div>
-      <div class="mono bold" style="font-size: 0.75rem; color: var(--ink-secondary); letter-spacing: 0.08em; margin-top: 0.2rem;">${artist}</div>
+      <div class="header-sans vinyl-sleeve-title" style="font-size: 1.25rem; letter-spacing: 0.06em; line-height: 1.1;">${songTitle}</div>
+      <div class="mono bold vinyl-sleeve-artist" style="font-size: 0.75rem; color: var(--ink-secondary); letter-spacing: 0.08em; margin-top: 0.2rem;">${artist}</div>
       ${data.trackUrl ? `
         <div class="vinyl-track-badge mono bold" style="font-size: 0.525rem; letter-spacing: 0.1em; color: var(--stamp-red); background: rgba(201, 24, 24, 0.08); border: 1px dashed var(--stamp-red); padding: 0.15rem 0.45rem; margin-top: 0.35rem; display: inline-flex; align-items: center; gap: 0.3rem;">
           <span>♫</span> TRACK ATTACHED: SLIDE RECORD TO PLAY
@@ -64,17 +65,18 @@ export function createVinylDiscElement(data = {}) {
   const artist = (data.artist || 'ARNOB').toUpperCase();
   const songTitle = (data.songTitle || 'SHE JE BOSHE ACHHE').toUpperCase();
   const side = data.side || 'SIDE A • 45 RPM';
+  const company = data.company || 'DHAKA SOUND ARCHIVES';
 
   const disc = document.createElement('div');
   disc.className = 'vinyl-disc-slider';
 
   disc.innerHTML = `
     <div class="vinyl-label-center">
-      <div class="mono bold" style="font-size: 0.5rem; letter-spacing: 0.12em; opacity: 0.9; text-transform: uppercase;">DHAKA SOUND ARCHIVES</div>
-      <div class="header-sans" style="font-size: 0.95rem; letter-spacing: 0.06em; line-height: 1.1; margin: 0.25rem 0 0.1rem; color: #fff;">${songTitle}</div>
+      <div class="mono bold vinyl-disc-company" style="font-size: 0.5rem; letter-spacing: 0.12em; opacity: 0.9; text-transform: uppercase;">${company}</div>
+      <div class="header-sans vinyl-disc-title" style="font-size: 0.95rem; letter-spacing: 0.06em; line-height: 1.1; margin: 0.25rem 0 0.1rem; color: #fff;">${songTitle}</div>
       <div class="vinyl-spindle-hole"></div>
-      <div class="header-sans" style="font-size: 0.8rem; letter-spacing: 0.04em; color: #fdfdfa;">${artist}</div>
-      <div class="mono" style="font-size: 0.475rem; letter-spacing: 0.1em; margin-top: 0.15rem; opacity: 0.85;">${side}</div>
+      <div class="header-sans vinyl-disc-artist" style="font-size: 0.8rem; letter-spacing: 0.04em; color: #fdfdfa;">${artist}</div>
+      <div class="mono vinyl-disc-side" style="font-size: 0.475rem; letter-spacing: 0.1em; margin-top: 0.15rem; opacity: 0.85;">${side}</div>
     </div>
   `;
 
