@@ -93,6 +93,11 @@ body::before {
   color: var(--ink-black);
 }
 
+.jukebox-code {
+  white-space: nowrap !important;
+  display: inline-block;
+}
+
 .font-display {
   font-family: var(--font-display);
   font-weight: 800;
@@ -499,33 +504,66 @@ body::before {
 }
 
 .tabular-row {
+  position: relative;
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
+  align-items: flex-start;
   width: 100%;
-  gap: 0.35rem;
   font-family: var(--font-mono);
   font-size: 0.825rem;
   line-height: 1.45;
   color: var(--ink-black);
+  margin-bottom: 0.35rem;
+  box-sizing: border-box;
+}
+
+/* Background dotted leader running across line 1 */
+.tabular-row::before {
+  content: "";
+  position: absolute;
+  top: 1.05em;
+  left: 0;
+  right: 0;
+  border-bottom: 1.5px dotted var(--ink-rule);
+  opacity: 0.55;
+  z-index: 1;
 }
 
 .tabular-label {
-  flex-shrink: 0;
-  max-width: 65%;
+  position: relative;
+  z-index: 2;
+  background: var(--paper-bg);
+  padding-right: 6px;
+  max-width: calc(100% - 90px);
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
+/* Hidden in DOM layout since leader is rendered as background pseudo-element */
 .tabular-leader {
-  flex-grow: 1;
-  border-bottom: 1px dotted var(--ink-rule);
-  margin: 0 3px 4px 3px;
-  opacity: 0.6;
+  display: none;
 }
 
 .tabular-value {
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
+  position: relative;
+  z-index: 2;
+  background: var(--paper-bg);
+  padding-left: 6px;
+  flex: 0 0 auto;
+  min-width: 65px;
   text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  align-self: flex-start;
+}
+
+/* Total / Summary Row */
+.tabular-row.bold .tabular-label {
+  max-width: calc(100% - 105px);
+}
+
+.tabular-row.bold .tabular-value {
+  min-width: 85px;
 }
 
 /* Barcode Placeholder Area */
@@ -819,8 +857,13 @@ body::before {
 }
 
 @keyframes saveImageSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .save-image-spinner {
@@ -832,6 +875,7 @@ body::before {
    ========================================================================== */
 
 @media (max-width: 640px) {
+
   /* Page & Workspace padding */
   .page-layout {
     padding: 1rem 0.75rem 3rem !important;

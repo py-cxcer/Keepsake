@@ -55,11 +55,13 @@
     .vinyl-sleeve-window [contenteditable="true"] {
       border-bottom: 1px dashed rgba(255, 255, 255, 0.4);
     }
+
     .vinyl-label-center [contenteditable="true"]:hover,
     .vinyl-sleeve-window [contenteditable="true"]:hover {
       background-color: rgba(255, 255, 255, 0.15);
       border-bottom-color: #fff;
     }
+
     .vinyl-label-center [contenteditable="true"]:focus,
     .vinyl-sleeve-window [contenteditable="true"]:focus {
       background-color: rgba(255, 255, 255, 0.2);
@@ -87,11 +89,15 @@
     }
 
     .btn-delete-row {
+      position: absolute;
+      left: -18px;
+      top: 50%;
+      transform: translateY(-50%);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
+      width: 15px;
+      height: 15px;
       background: transparent;
       border: 1px solid rgba(0, 0, 0, 0.15);
       color: var(--ink-faint);
@@ -99,9 +105,9 @@
       font-size: 0.7rem;
       line-height: 1;
       cursor: pointer;
-      margin-left: 6px;
       opacity: 0;
-      transition: opacity 0.15s;
+      transition: opacity 0.15s, border-color 0.15s, color 0.15s;
+      z-index: 10;
     }
 
     .tabular-row:hover .btn-delete-row {
