@@ -31,6 +31,8 @@
 
     /* In-place Editable Text Styling on Paper */
     [contenteditable="true"] {
+      display: inline-block;
+      max-width: 100%;
       outline: none;
       transition: background-color 0.15s ease, box-shadow 0.15s ease;
       cursor: text;
@@ -38,6 +40,14 @@
       padding: 1px 4px;
       margin: -1px -4px;
       border-bottom: 1px dashed rgba(24, 24, 27, 0.25);
+      box-sizing: border-box;
+      vertical-align: baseline;
+    }
+
+    .jukebox-code,
+    .jukebox-code[contenteditable="true"] {
+      white-space: nowrap !important;
+      display: inline-block;
     }
 
     [contenteditable="true"]:hover {
@@ -165,6 +175,63 @@
       user-select: none;
     }
 
+    /* Draft Autosave Toolbar */
+    .draft-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 540px;
+      margin: 0.65rem auto 0.35rem;
+      padding: 0.35rem 0.75rem;
+      background: rgba(0, 0, 0, 0.02);
+      border: 1px dashed var(--border-field);
+      font-family: var(--font-typewriter);
+      box-sizing: border-box;
+    }
+
+    .draft-status-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      transition: opacity 0.3s ease;
+      opacity: 0.85;
+      user-select: none;
+    }
+
+    .draft-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background-color 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-clear-draft {
+      background: transparent;
+      border: none;
+      font-family: var(--font-typewriter);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      color: var(--stamp-red);
+      cursor: pointer;
+      padding: 0.15rem 0.4rem;
+      border-radius: 2px;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+      opacity: 0.85;
+    }
+
+    .btn-clear-draft:hover {
+      background: rgba(201, 24, 24, 0.08);
+      opacity: 1;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     /* Print styling */
     @media print {
       body {
@@ -174,6 +241,7 @@
 
       .site-nav-bar,
       .format-tabs-row,
+      .draft-toolbar,
       .editor-toolbar,
       .share-card,
       .btn-delete-row,
@@ -236,6 +304,17 @@
       <button type="button" class="format-tab" data-format="combined">04. MUSIC</button>
     </div>
 
+    <!-- Local Draft Autosave Status & Controls -->
+    <div class="draft-toolbar">
+      <div id="draft-status" class="draft-status-box">
+        <span id="draft-status-dot" class="draft-dot"></span>
+        <span id="draft-status-text">AUTOSAVE ACTIVE</span>
+      </div>
+      <button type="button" id="btn-clear-draft" class="btn-clear-draft" title="Reset this format to default seed">
+        ↺ CLEAR DRAFT
+      </button>
+    </div>
+
     <!-- Direct Tactile Paper Editing Stage (No form inputs!) -->
     <div class="editor-stage">
       <div id="paper-mount"></div>
@@ -284,12 +363,12 @@
   </main>
 
   <script type="module">
-    import { renderReceipt } from './src/formats/receipt.js?v=5';
-    import { renderTicket } from './src/formats/ticket.js?v=5';
-    import { renderTelegram } from './src/formats/telegram.js?v=5';
-    import { renderJukebox } from './src/formats/jukebox.js?v=5';
-    import { renderVinyl } from './src/formats/vinyl.js?v=5';
-    import { saveArtifactAsImage } from './src/components/save-image.js?v=5';
+    import { renderReceipt } from './src/formats/receipt.js?v=6';
+    import { renderTicket } from './src/formats/ticket.js?v=6';
+    import { renderTelegram } from './src/formats/telegram.js?v=6';
+    import { renderJukebox } from './src/formats/jukebox.js?v=6';
+    import { renderVinyl } from './src/formats/vinyl.js?v=6';
+    import { saveArtifactAsImage } from './src/components/save-image.js?v=6';
     import { saveArtifact } from './src/data/api.js?v=6';
 
     let activeFormat = 'receipt';
@@ -416,6 +495,79 @@
       return isUrl && isMusicService;
     }
 
+    // Local Draft Autosave Management (Isolated per format)
+    const DRAFT_KEY_PREFIX = 'keepsake-draft-';
+    let autosaveTimer = null;
+    let statusNoticeTimer = null;
+
+    function getDraftKey(format) {
+      return `${DRAFT_KEY_PREFIX}${format}`;
+    }
+
+    function loadDraft(format) {
+      try {
+        const raw = localStorage.getItem(getDraftKey(format));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : null;
+      } catch (e) {
+        console.warn(`Failed to parse draft for ${format}:`, e);
+        return null;
+      }
+    }
+
+    function saveDraft(format, data, showNotice = true) {
+      try {
+        localStorage.setItem(getDraftKey(format), JSON.stringify(data));
+        if (showNotice) {
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          showDraftNotification(`DRAFT AUTOSAVED (${timeStr})`, '#10b981');
+        }
+      } catch (e) {
+        console.warn(`Failed to save draft for ${format}:`, e);
+      }
+    }
+
+    function clearDraft(format) {
+      try {
+        localStorage.removeItem(getDraftKey(format));
+        showDraftNotification('DRAFT CLEARED - RESET TO DEFAULT', 'var(--stamp-red)');
+        renderPaperEditor(format);
+      } catch (e) {
+        console.warn(`Failed to clear draft for ${format}:`, e);
+      }
+    }
+
+    function showDraftNotification(text, dotColor = '#10b981') {
+      const statusBox = document.getElementById('draft-status');
+      const dot = document.getElementById('draft-status-dot');
+      const label = document.getElementById('draft-status-text');
+      if (!statusBox || !label) return;
+
+      label.textContent = text;
+      if (dot) dot.style.background = dotColor;
+      statusBox.style.opacity = '1';
+
+      clearTimeout(statusNoticeTimer);
+      statusNoticeTimer = setTimeout(() => {
+        if (label) label.textContent = 'AUTOSAVE ACTIVE';
+        if (dot) dot.style.background = 'var(--text-muted)';
+        statusBox.style.opacity = '0.85';
+      }, 3500);
+    }
+
+    function triggerAutosave() {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(() => {
+        try {
+          const data = scrapeEditedData();
+          saveDraft(activeFormat, data, true);
+        } catch (err) {
+          console.warn('Draft autosave scrape error:', err);
+        }
+      }, 500);
+    }
+
     function renderPaperEditor(format) {
       activeFormat = format;
       mount.innerHTML = '';
@@ -428,6 +580,10 @@
 
       btnAddItem.style.display = format === 'receipt' ? 'inline-flex' : 'none';
 
+      // Load saved draft for this format if available, otherwise default seed
+      const savedDraft = loadDraft(format);
+      const data = savedDraft || defaultData[format];
+
       // Toggle Vinyl Track Link bar
       const vinylTrackBar = document.getElementById('vinyl-track-bar');
       const vinylTrackInput = document.getElementById('vinyl-track-input');
@@ -436,28 +592,31 @@
         vinylTrackBar.style.display = format === 'combined' ? 'block' : 'none';
         if (vinylTrackError) vinylTrackError.style.display = 'none';
       }
-      if (format === 'combined' && vinylTrackInput && !vinylTrackInput.value) {
-        vinylTrackInput.value = defaultData.vinyl.trackUrl || '';
+      if (format === 'combined' && vinylTrackInput) {
+        vinylTrackInput.value = data?.vinyl?.trackUrl || defaultData.vinyl.trackUrl || '';
       }
 
       if (format === 'receipt') {
-        const paperEl = renderReceipt(defaultData.receipt, { showGrip: false });
+        const paperEl = renderReceipt(data, { showGrip: false });
         makePaperEditable(paperEl, 'receipt');
         mount.appendChild(paperEl);
       } else if (format === 'ticket') {
-        const paperEl = renderTicket(defaultData.ticket, { showGrip: false });
+        const paperEl = renderTicket(data, { showGrip: false });
         makePaperEditable(paperEl, 'ticket');
         mount.appendChild(paperEl);
       } else if (format === 'telegram') {
-        const paperEl = renderTelegram(defaultData.telegram, { animate: false, showGrip: false });
+        const paperEl = renderTelegram(data, { animate: false, showGrip: false });
         makePaperEditable(paperEl, 'telegram');
         mount.appendChild(paperEl);
       } else if (format === 'combined') {
         const combinedStage = document.createElement('div');
         combinedStage.className = 'combined-music-stage';
 
-        const jukeboxEl = renderJukebox(defaultData.jukebox, { showGrip: false });
-        const vinylEl = renderVinyl(defaultData.vinyl, { showGrip: false });
+        const jukeboxData = data?.jukebox || defaultData.jukebox;
+        const vinylData = data?.vinyl || defaultData.vinyl;
+
+        const jukeboxEl = renderJukebox(jukeboxData, { showGrip: false });
+        const vinylEl = renderVinyl(vinylData, { showGrip: false });
 
         makePaperEditable(jukeboxEl, 'jukebox');
         makePaperEditable(vinylEl, 'vinyl');
@@ -465,6 +624,12 @@
         combinedStage.appendChild(jukeboxEl);
         combinedStage.appendChild(vinylEl);
         mount.appendChild(combinedStage);
+      }
+
+      // Update clear button tooltip
+      const btnClear = document.getElementById('btn-clear-draft');
+      if (btnClear) {
+        btnClear.title = `Reset ${format.toUpperCase()} to default seed`;
       }
     }
 
@@ -564,6 +729,7 @@
             btnDel.onclick = (e) => {
               e.stopPropagation();
               row.remove();
+              triggerAutosave();
             };
             row.appendChild(btnDel);
           }
@@ -854,19 +1020,43 @@
         row.querySelector('.btn-delete-row').onclick = (e) => {
           e.stopPropagation();
           row.remove();
+          triggerAutosave();
         };
         rowsContainer.appendChild(row);
         const labelEl = row.querySelector('.tabular-label');
         if (labelEl) labelEl.focus();
+        triggerAutosave();
       }
     });
 
-    // Format tab switching
+    // Format tab switching (silently flushes current draft before switching)
     document.querySelectorAll('.format-tab, .format-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        try {
+          const data = scrapeEditedData();
+          saveDraft(activeFormat, data, false);
+        } catch (e) { }
         renderPaperEditor(btn.dataset.format);
       });
     });
+
+    // Clear draft button
+    const btnClearDraft = document.getElementById('btn-clear-draft');
+    if (btnClearDraft) {
+      btnClearDraft.addEventListener('click', () => {
+        clearDraft(activeFormat);
+      });
+    }
+
+    // Real-time autosave listeners across all interactive inputs
+    mount.addEventListener('input', triggerAutosave);
+    mount.addEventListener('keyup', triggerAutosave);
+    mount.addEventListener('paste', triggerAutosave);
+
+    const vinylTrackInputEl = document.getElementById('vinyl-track-input');
+    if (vinylTrackInputEl) {
+      vinylTrackInputEl.addEventListener('input', triggerAutosave);
+    }
 
     // Extract current edited data from DOM
     function scrapeEditedData() {
