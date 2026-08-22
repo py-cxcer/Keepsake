@@ -93,6 +93,11 @@ body::before {
   color: var(--ink-black);
 }
 
+.jukebox-code {
+  white-space: nowrap !important;
+  display: inline-block;
+}
+
 .font-display {
   font-family: var(--font-display);
   font-weight: 800;

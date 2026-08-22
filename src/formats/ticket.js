@@ -32,13 +32,13 @@ export function buildTicketBodyHtml(data = {}) {
   const fare = fields.fare || 'COMPLIMENTARY';
 
   return `
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--ink-black); padding-bottom: 0.4rem; margin-bottom: 0.6rem;">
-      <div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--ink-black); padding-bottom: 0.4rem; margin-bottom: 0.6rem; gap: 0.75rem;">
+      <div style="flex: 1; min-width: 0;">
         <div class="mono bold ticket-org" style="font-size: 0.625rem; letter-spacing: 0.12em; color: var(--ink-faint);">${org}</div>
         <div class="header-sans ticket-event-title" style="font-size: 1.5rem; letter-spacing: 0.08em; line-height: 0.95; margin-top: 0.15rem;">${eventTitle}</div>
       </div>
-      <div class="text-right">
-        <div class="header-sans ticket-flight" style="font-size: 1.05rem; border: 1.5px solid var(--ink-black); padding: 0.1rem 0.45rem;">${flight}</div>
+      <div class="text-right" style="flex-shrink: 0;">
+        <div class="header-sans ticket-flight" style="font-size: 1.05rem; border: 1.5px solid var(--ink-black); padding: 0.1rem 0.45rem; display: inline-block;">${flight}</div>
         <div class="mono" style="font-size: 0.6rem; margin-top: 0.15rem; color: var(--ink-secondary);">PRIORITY CLASS</div>
       </div>
     </div>

@@ -23,11 +23,11 @@ export function buildJukeboxBodyHtml(data = {}) {
   const side = data.side || 'A-SIDE • 45 RPM • HI-FI';
 
   return `
-    <div style="display: grid; grid-template-columns: 80px 1fr; gap: 1.25rem; align-items: center;">
+    <div style="display: grid; grid-template-columns: 90px 1fr; gap: 1.25rem; align-items: center;">
       <!-- Track Selection Code -->
-      <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px solid var(--ink-black); padding-right: 1rem;">
+      <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px solid var(--ink-black); padding-right: 0.85rem;">
         <span class="mono bold" style="font-size: 0.55rem; letter-spacing: 0.15em; color: var(--ink-faint);">SELECT</span>
-        <span class="header-sans jukebox-code" style="font-size: 2.75rem; line-height: 0.9; letter-spacing: 0.02em; color: var(--stamp-red);">${code}</span>
+        <span class="header-sans jukebox-code" style="font-size: 2.75rem; line-height: 0.9; letter-spacing: 0.02em; color: var(--stamp-red); white-space: nowrap; display: inline-block;">${code}</span>
       </div>
 
       <!-- Song & Artist Details -->
