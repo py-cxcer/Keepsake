@@ -205,10 +205,12 @@
     import { renderJukebox } from './src/formats/jukebox.js?v=5';
     import { renderVinyl } from './src/formats/vinyl.js?v=5';
     import { saveArtifactAsImage } from './src/components/save-image.js?v=5';
+    import { fetchArtifact } from './src/data/api.js?v=6';
 
     const urlParams = new URLSearchParams(window.location.search);
     let activeFormat = urlParams.get('format') || 'receipt';
     const rawBase64Data = urlParams.get('data');
+    const remoteArtifactId = urlParams.get('id');
 
     const mount = document.getElementById('artifact-mount');
     const statusEl = document.getElementById('tear-status');
@@ -249,11 +251,7 @@
       }
     }
 
-    const customDataPayload = rawBase64Data ? decodePayload(rawBase64Data) : null;
 
-    if (customDataPayload) {
-      customBadge.style.display = 'inline-flex';
-    }
 
     async function loadAndRender(format, customData = null) {
       activeFormat = format;
@@ -525,8 +523,33 @@
       }
     });
 
-    // Initial load: render custom payload if present in URL query, otherwise default example
-    loadAndRender(activeFormat, customDataPayload);
+    // Initial load: handle remote Supabase ID (?id=), base64 payload (?data=), or default sample
+    async function initViewer() {
+      if (remoteArtifactId) {
+        statusEl.textContent = '✦ RETRIEVING ARTIFACT FROM VAULT…';
+        mount.innerHTML = '<div class="mono" style="font-size: 0.8rem; color: var(--text-muted); padding: 3rem 0; text-align: center;">✦ Loading artifact…</div>';
+
+        const remoteRes = await fetchArtifact(remoteArtifactId);
+        if (remoteRes.success && remoteRes.artifact) {
+          activeFormat = remoteRes.artifact.format || activeFormat;
+          customBadge.style.display = 'inline-flex';
+          await loadAndRender(activeFormat, remoteRes.artifact.content);
+        } else {
+          statusEl.textContent = '⚠ ARTIFACT NOT FOUND OR UNAVAILABLE — DISPLAYING SAMPLE';
+          await loadAndRender(activeFormat, null);
+        }
+      } else if (rawBase64Data) {
+        const customDataPayload = decodePayload(rawBase64Data);
+        if (customDataPayload) {
+          customBadge.style.display = 'inline-flex';
+        }
+        await loadAndRender(activeFormat, customDataPayload);
+      } else {
+        await loadAndRender(activeFormat, null);
+      }
+    }
+
+    initViewer();
   </script>
 </body>
 

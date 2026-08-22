@@ -284,6 +284,7 @@
     import { renderJukebox } from './src/formats/jukebox.js?v=5';
     import { renderVinyl } from './src/formats/vinyl.js?v=5';
     import { saveArtifactAsImage } from './src/components/save-image.js?v=5';
+    import { saveArtifact } from './src/data/api.js?v=6';
 
     let activeFormat = 'receipt';
     const mount = document.getElementById('paper-mount');
@@ -1053,7 +1054,7 @@
     }
 
     // Generate Share Link Button
-    btnGenerate.addEventListener('click', () => {
+    btnGenerate.addEventListener('click', async () => {
       // Validate track URL for combined format
       if (activeFormat === 'combined') {
         const trackInput = document.getElementById('vinyl-track-input');
@@ -1068,29 +1069,48 @@
         }
       }
 
-      const data = scrapeEditedData();
-      const encodedData = encodePayload(data);
+      const originalBtnText = btnGenerate.textContent;
+      btnGenerate.disabled = true;
+      btnGenerate.textContent = '✦ GENERATING LINK…';
 
-      // Compute correct path to view.html regardless of whether server uses pretty URLs
-      const currentPath = window.location.pathname;
-      let viewPath;
-      if (currentPath.endsWith('create.html')) {
-        viewPath = currentPath.replace(/create\.html$/, 'view.html');
-      } else if (currentPath.endsWith('create')) {
-        viewPath = currentPath.replace(/create$/, 'view.html');
-      } else if (currentPath.endsWith('/')) {
-        viewPath = currentPath + 'view.html';
-      } else {
-        const lastSlash = currentPath.lastIndexOf('/');
-        viewPath = currentPath.substring(0, lastSlash + 1) + 'view.html';
+      try {
+        const data = scrapeEditedData();
+
+        // Compute correct path to view.html regardless of whether server uses pretty URLs
+        const currentPath = window.location.pathname;
+        let viewPath;
+        if (currentPath.endsWith('create.html')) {
+          viewPath = currentPath.replace(/create\.html$/, 'view.html');
+        } else if (currentPath.endsWith('create')) {
+          viewPath = currentPath.replace(/create$/, 'view.html');
+        } else if (currentPath.endsWith('/')) {
+          viewPath = currentPath + 'view.html';
+        } else {
+          const lastSlash = currentPath.lastIndexOf('/');
+          viewPath = currentPath.substring(0, lastSlash + 1) + 'view.html';
+        }
+
+        // 1. Attempt to save to Supabase via Netlify serverless proxy
+        const saveResult = await saveArtifact(activeFormat, data);
+        let shareUrl;
+
+        if (saveResult && saveResult.success && saveResult.id) {
+          // Short clean shareable link
+          shareUrl = `${window.location.origin}${viewPath}?id=${encodeURIComponent(saveResult.id)}`;
+        } else {
+          // Fallback: full base64 data encoding in URL
+          const encodedData = encodePayload(data);
+          shareUrl = `${window.location.origin}${viewPath}?format=${activeFormat}&data=${encodeURIComponent(encodedData)}`;
+        }
+
+        shareUrlInput.value = shareUrl;
+        btnOpen.href = shareUrl;
+        shareCard.style.display = 'block';
+        shareCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } finally {
+        btnGenerate.disabled = false;
+        btnGenerate.textContent = originalBtnText;
       }
-
-      const shareUrl = `${window.location.origin}${viewPath}?format=${activeFormat}&data=${encodeURIComponent(encodedData)}`;
-
-      shareUrlInput.value = shareUrl;
-      btnOpen.href = shareUrl;
-      shareCard.style.display = 'block';
-      shareCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
     // Copy link button
