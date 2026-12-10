@@ -9,6 +9,7 @@
 import { createPaper } from '../components/paper.js';
 import { createTearablePaper } from '../components/tear.js';
 import { createBarcode } from '../components/barcode.js';
+import { esc } from '../components/safety.js';
 import { sound } from '../audio/audio.js';
 
 /**
@@ -17,31 +18,29 @@ import { sound } from '../audio/audio.js';
  * @returns {string} - HTML string
  */
 export function buildJukeboxBodyHtml(data = {}) {
-  const code = data.code || 'B-7';
-  const artist = (data.artist || 'ARNOB').toUpperCase();
-  const title = (data.title || 'SHE JE BOSHE ACHHE').toUpperCase();
-  const side = data.side || 'A-SIDE • 45 RPM • HI-FI';
+  const code = data.code ?? 'B-7';
+  const artist = (data.artist ?? 'ARNOB').toUpperCase();
+  const title = (data.title ?? 'SHE JE BOSHE ACHHE').toUpperCase();
+  const side = data.side ?? 'A-SIDE • 45 RPM • HI-FI';
 
   return `
     <div style="display: grid; grid-template-columns: 90px 1fr; gap: 1.25rem; align-items: center;">
       <!-- Track Selection Code -->
       <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 2px solid var(--ink-black); padding-right: 0.85rem;">
         <span class="mono bold" style="font-size: 0.55rem; letter-spacing: 0.15em; color: var(--ink-faint);">SELECT</span>
-        <span class="header-sans jukebox-code" style="font-size: 2.75rem; line-height: 0.9; letter-spacing: 0.02em; color: var(--stamp-red); white-space: nowrap; display: inline-block;">${code}</span>
+        <span class="header-sans jukebox-code" style="font-size: 2.75rem; line-height: 0.9; letter-spacing: 0.02em; color: var(--stamp-red); display: inline-block;">${esc(code)}</span>
       </div>
 
       <!-- Song & Artist Details -->
       <div style="display: flex; flex-direction: column; justify-content: center;">
         <div style="display: flex; justify-content: space-between; align-items: baseline;">
-          <h3 class="header-sans jukebox-artist" style="font-size: 1.35rem; letter-spacing: 0.08em; margin: 0; line-height: 1.1;">${artist}</h3>
-          <span class="mono bold jukebox-side" style="font-size: 0.575rem; letter-spacing: 0.12em; color: var(--ink-faint);">${side}</span>
+          <h3 class="header-sans jukebox-artist" style="font-size: 1.35rem; letter-spacing: 0.08em; margin: 0; line-height: 1.1;">${esc(artist)}</h3>
+          <span class="mono bold jukebox-side" style="font-size: 0.575rem; letter-spacing: 0.12em; color: var(--ink-faint);">${esc(side)}</span>
         </div>
 
         <hr class="dotted-rule" style="margin: 0.35rem 0;">
 
-        <div class="header-sans jukebox-title" style="font-size: 1.15rem; letter-spacing: 0.05em; color: var(--ink-secondary); line-height: 1.15;">
-          ${title}
-        </div>
+        <div class="header-sans jukebox-title" style="font-size: 1.15rem; letter-spacing: 0.05em; color: var(--ink-secondary); line-height: 1.15;">${esc(title)}</div>
       </div>
     </div>
   `;
@@ -62,7 +61,7 @@ export function renderJukebox(data = {}, options = {}) {
 
   const primaryHtml = buildJukeboxBodyHtml(data);
 
-  if (dedication && dedication.hiddenContent) {
+  if (dedication && (dedication.hiddenContent || !showGrip)) {
     const stubLabel = dedication.label || 'TEAR FOR DEDICATION';
 
     // Detachable dedication slip
@@ -70,7 +69,7 @@ export function renderJukebox(data = {}, options = {}) {
     stubContainer.className = 'jukebox-dedication-slip';
     stubContainer.innerHTML = `
       <div class="jukebox-dedication-content" style="display: none; padding: 0.65rem 0.85rem; background: rgba(201, 24, 24, 0.06); border: 1px dashed var(--stamp-red); margin-bottom: 0.5rem; text-align: center;">
-        <div class="mono bold" style="font-size: 0.75rem; color: var(--stamp-red); line-height: 1.5; white-space: pre-line;">${dedication.hiddenContent}</div>
+        <div class="mono bold" style="font-size: 0.75rem; color: var(--stamp-red); line-height: 1.5; white-space: pre-line;">${esc(dedication.hiddenContent)}</div>
       </div>
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <span class="mono bold" style="font-size: 0.575rem; letter-spacing: 0.12em; color: var(--ink-faint);">JUKEBOX ARCHIVE SELECTION</span>

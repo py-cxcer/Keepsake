@@ -9,6 +9,7 @@
 import { createPaper } from '../components/paper.js';
 import { createTearablePaper } from '../components/tear.js';
 import { createBarcode } from '../components/barcode.js';
+import { esc } from '../components/safety.js';
 import { sound } from '../audio/audio.js';
 
 /**
@@ -73,32 +74,32 @@ export function animateTypewriter(targetEl, fullText, options = {}) {
  * @returns {string} - HTML string
  */
 export function buildTelegramHeaderHtml(fields = {}) {
-  const service = fields.service || 'WESTERN UNION TELEGRAPH CO.';
-  const origin = fields.origin || 'NEW YORK NY #4';
-  const date = fields.date || '14-OCT-1928';
-  const to = fields.to || 'ARTHUR CONAN, 221B BAKER ST, LONDON';
-  const from = fields.from || 'WATSON';
+  const service = fields.service ?? 'WESTERN UNION TELEGRAPH CO.';
+  const origin = fields.origin ?? 'NEW YORK NY #4';
+  const date = fields.date ?? '14-OCT-1928';
+  const to = fields.to ?? 'ARTHUR CONAN, 221B BAKER ST, LONDON';
+  const from = fields.from ?? 'WATSON';
 
   return `
     <div style="border: 2px solid var(--ink-black); padding: 0.4rem 0.6rem; text-align: center; margin-bottom: 0.85rem;">
-      <div class="header-sans" style="font-size: 1.35rem; letter-spacing: 0.15em; line-height: 1;">${service}</div>
+      <div class="header-sans" style="font-size: 1.35rem; letter-spacing: 0.15em; line-height: 1;">${esc(service)}</div>
       <div class="mono bold" style="font-size: 0.65rem; letter-spacing: 0.12em; margin-top: 0.2rem;">TELEGRAPHIC DISPATCH & CABLE SERVICE</div>
     </div>
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.65rem; border-bottom: 1.5px solid var(--ink-black); padding-bottom: 0.5rem;">
       <div>
         <div class="mono bold" style="font-size: 0.6rem; color: var(--ink-faint); letter-spacing: 0.15em;">ORIGIN STATION:</div>
-        <div class="mono" style="font-size: 0.75rem; font-weight: 700; border-bottom: 1px dotted rgba(0,0,0,0.3); padding-bottom: 1px;">${origin}</div>
+        <div class="mono" style="font-size: 0.75rem; font-weight: 700; border-bottom: 1px dotted rgba(0,0,0,0.3); padding-bottom: 1px;">${esc(origin)}</div>
       </div>
       <div>
         <div class="mono bold" style="font-size: 0.6rem; color: var(--ink-faint); letter-spacing: 0.15em;">FILED DATE / TIME:</div>
-        <div class="mono" style="font-size: 0.75rem; font-weight: 700; border-bottom: 1px dotted rgba(0,0,0,0.3); padding-bottom: 1px;">${date}</div>
+        <div class="mono" style="font-size: 0.75rem; font-weight: 700; border-bottom: 1px dotted rgba(0,0,0,0.3); padding-bottom: 1px;">${esc(date)}</div>
       </div>
     </div>
 
     <div style="margin-bottom: 0.75rem;">
       <div class="mono bold" style="font-size: 0.6rem; color: var(--ink-faint); letter-spacing: 0.15em;">TO (RECIPIENT & ADDRESS):</div>
-      <div class="mono" style="font-size: 0.8rem; font-weight: 700; border-bottom: 1px dotted rgba(0,0,0,0.3); padding-bottom: 2px; line-height: 1.3;">${to}</div>
+      <div class="mono" style="font-size: 0.8rem; font-weight: 700; border-bottom: 1px dotted rgba(0,0,0,0.3); padding-bottom: 2px; line-height: 1.3;">${esc(to)}</div>
     </div>
   `;
 }
@@ -169,7 +170,7 @@ export function renderTelegram(data = {}, options = {}) {
   senderEl.style.alignItems = 'center';
   senderEl.innerHTML = `
     <div class="mono bold" style="font-size: 0.75rem;">
-      <span style="color: var(--ink-faint); font-size: 0.6rem;">SIGNED:</span> ${fields.from ? fields.from.toUpperCase() : 'SENDER'}
+      <span style="color: var(--ink-faint); font-size: 0.6rem;">SIGNED:</span> ${esc((fields.from ?? 'SENDER').toUpperCase())}
     </div>
     <div class="mono" style="font-size: 0.65rem; color: var(--ink-faint); letter-spacing: 0.1em;">
       [OFFICIAL SEAL]
@@ -179,7 +180,7 @@ export function renderTelegram(data = {}, options = {}) {
 
   let paperElement = null;
 
-  if (pullTab && pullTab.hiddenContent) {
+  if (pullTab && (pullTab.hiddenContent || !showGrip)) {
     const pullTabLabel = pullTab.label || 'TEAR CIPHER SEAL';
 
     // Detachable bottom slip
@@ -187,7 +188,7 @@ export function renderTelegram(data = {}, options = {}) {
     stubContainer.className = 'telegram-pulltab-slip';
     stubContainer.innerHTML = `
       <div class="telegram-hidden-cipher" style="display: none; padding: 0.75rem; background: rgba(201, 24, 24, 0.06); border: 1px dashed var(--stamp-red); margin-bottom: 0.75rem; text-align: center;">
-        <div class="mono bold" style="font-size: 0.75rem; color: var(--stamp-red); line-height: 1.55; white-space: pre-line;">${pullTab.hiddenContent}</div>
+        <div class="mono bold" style="font-size: 0.75rem; color: var(--stamp-red); line-height: 1.55; white-space: pre-line;">${esc(pullTab.hiddenContent)}</div>
       </div>
     `;
 
@@ -232,12 +233,19 @@ export function renderTelegram(data = {}, options = {}) {
 
   // Trigger typewriter reveal if enabled
   if (animate && bodyText.length > 0) {
-    setTimeout(() => {
-      animateTypewriter(typedTextEl, bodyText, {
+    let typing = null;
+    const startTimer = setTimeout(() => {
+      typing = animateTypewriter(typedTextEl, bodyText, {
         speed: 28,
         audio: true
       });
     }, 180);
+
+    // Call before discarding the element, or the typing and clacks carry on
+    paperElement.stopTyping = () => {
+      clearTimeout(startTimer);
+      typing?.cancel();
+    };
   }
 
   return paperElement;

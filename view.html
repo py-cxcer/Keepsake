@@ -34,25 +34,24 @@
       gap: 1rem;
       flex-wrap: wrap;
       justify-content: center;
-      margin-top: 1.5rem;
+      margin-top: 0;
     }
 
     .tear-status-indicator {
-      font-family: var(--font-typewriter);
-      font-size: 0.75rem;
-      letter-spacing: 0.15em;
-      color: var(--text-muted);
-      margin-top: 1.25rem;
-      padding: 0.35rem 0.85rem;
-      border: 1px dashed var(--border-field);
-      background: rgba(255, 255, 255, 0.6);
-      transition: all 0.2s ease;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      line-height: 1.5;
+      text-align: center;
+      color: var(--ink-secondary);
+      margin-top: 1.5rem;
+      padding: 0.6rem 1rem;
+      background: var(--bg-card);
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .tear-status-indicator.revealed {
       background: #0d0d0f;
       color: #ffffff;
-      border-color: #0d0d0f;
     }
 
     .custom-artifact-badge {
@@ -162,18 +161,14 @@
         <span>●</span>
         <span>CUSTOM ENCODED ARTIFACT RECEIVED</span>
       </div>
-      <h1 class="header-sans" style="font-size: 2.75rem; margin-top: 0.5rem;">
-        YOUR <span style="color: var(--stamp-red);">PAPER ARTIFACT</span>
-      </h1>
-      <p class="mono" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.35rem;">
-        Interactive printed paper artifact. Drag the perforation line to tear open.
-      </p>
+      <h1 class="page-title">Your <span style="color: var(--stamp-red);">paper artifact</span></h1>
+      <p id="page-lead" class="page-lead">Drag the tear strip to open it.</p>
     </div>
 
     <!-- Paper Presentation Stage -->
     <div class="stage-container">
       <div id="artifact-mount"></div>
-      <div id="tear-status" class="tear-status-indicator">✦ DRAG THE PERFORATION OR SLIDE OUT RECORD TO REVEAL ✦</div>
+      <div id="tear-status" class="tear-status-indicator">Something is hidden inside</div>
     </div>
 
     <!-- Action Toolbar (Read-only Keepsake controls) -->
@@ -187,10 +182,10 @@
 
     <!-- Make Your Own Artifact Section (Deliberate navigation at bottom) -->
     <div class="recipient-cta-section"
-      style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--border-subtle); text-align: center; width: 100%; max-width: 580px;">
-      <div class="mono bold"
-        style="font-size: 0.65rem; letter-spacing: 0.18em; color: var(--ink-faint); margin-bottom: 0.65rem;">
-        ✦ CRAFT & SHARE YOUR OWN TACTILE MEMORY ✦
+      style="margin-top: 1rem; text-align: center; width: 100%; max-width: 580px;">
+      <div class="mono"
+        style="font-size: 1rem; color: var(--ink-secondary); margin-bottom: 0.75rem;">
+        Send one back
       </div>
       <a href="create.html" class="btn btn-outline" style="padding: 0.85rem 1.75rem; text-decoration: none;">
         MAKE YOUR OWN ARTIFACT ↗
@@ -199,16 +194,18 @@
   </main>
 
   <script type="module">
-    import { renderReceipt } from './src/formats/receipt.js?v=6';
-    import { renderTicket } from './src/formats/ticket.js?v=6';
-    import { renderTelegram } from './src/formats/telegram.js?v=6';
-    import { renderJukebox } from './src/formats/jukebox.js?v=6';
-    import { renderVinyl } from './src/formats/vinyl.js?v=6';
-    import { saveArtifactAsImage } from './src/components/save-image.js?v=6';
-    import { fetchArtifact } from './src/data/api.js?v=6';
+    import { renderReceipt } from './src/formats/receipt.js?v=7';
+    import { renderTicket } from './src/formats/ticket.js?v=7';
+    import { renderTelegram } from './src/formats/telegram.js?v=7';
+    import { renderJukebox } from './src/formats/jukebox.js?v=7';
+    import { renderVinyl } from './src/formats/vinyl.js?v=7';
+    import { saveArtifactAsImage } from './src/components/save-image.js?v=7';
+    import { fetchArtifact } from './src/data/api.js?v=7';
 
     const urlParams = new URLSearchParams(window.location.search);
-    let activeFormat = urlParams.get('format') || 'receipt';
+    const FORMATS = ['receipt', 'ticket', 'telegram', 'jukebox', 'vinyl', 'combined'];
+    const knownFormat = format => (FORMATS.includes(format) ? format : 'receipt');
+    let activeFormat = knownFormat(urlParams.get('format'));
     const rawBase64Data = urlParams.get('data');
     const remoteArtifactId = urlParams.get('id');
 
@@ -253,13 +250,24 @@
 
 
 
+    function showLoadWarning(text) {
+      statusEl.textContent = text;
+      statusEl.classList.add('revealed');
+    }
+
     async function loadAndRender(format, customData = null) {
       activeFormat = format;
 
+      currentArtifactEl?.stopTyping?.();
+      currentArtifactEl = null;
       mount.innerHTML = '';
-      statusEl.textContent = '✦ DRAG THE PERFORATION OR SLIDE OUT RECORD TO REVEAL ✦';
+      statusEl.textContent = 'Something is hidden inside';
       statusEl.classList.remove('revealed');
       btnReplay.style.display = format === 'telegram' ? 'inline-flex' : 'none';
+      document.getElementById('page-lead').textContent = {
+        vinyl: 'Pull the record down to open it.',
+        combined: 'Tear the strip and pull the record down to open them.'
+      }[format] || 'Drag the tear strip to open it.';
 
       if (format === 'receipt') {
         let data = customData;
@@ -438,6 +446,7 @@
     // Replay Teletype Animation button
     btnReplay.addEventListener('click', () => {
       if (activeFormat === 'telegram' && currentTelegramData) {
+        currentArtifactEl?.stopTyping?.();
         mount.innerHTML = '';
         currentArtifactEl = renderTelegram(currentTelegramData, {
           animate: true,
@@ -454,7 +463,7 @@
     document.getElementById('btn-reset').addEventListener('click', () => {
       if (currentArtifactEl && typeof currentArtifactEl.resetTear === 'function') {
         currentArtifactEl.resetTear();
-        statusEl.textContent = '✦ DRAG THE PERFORATION OR SLIDE OUT RECORD TO REVEAL ✦';
+        statusEl.textContent = 'Something is hidden inside';
         statusEl.classList.remove('revealed');
         const revealEl = currentArtifactEl.querySelector('.receipt-reveal-content, .telegram-hidden-cipher, .ticket-confirm-tag, .jukebox-dedication-content, .vinyl-hidden-message-card');
         if (revealEl) {
@@ -523,27 +532,40 @@
       }
     });
 
+    // Shows the shared content, or the sample with a warning if it cannot be rendered
+    async function renderShared(content) {
+      try {
+        await loadAndRender(activeFormat, content);
+        customBadge.style.display = 'inline-flex';
+      } catch (err) {
+        console.error('Could not render shared artifact:', err);
+        await loadAndRender(activeFormat, null);
+        showLoadWarning('⚠ THIS ARTIFACT IS DAMAGED — DISPLAYING SAMPLE');
+      }
+    }
+
     // Initial load: handle remote Supabase ID (?id=), base64 payload (?data=), or default sample
     async function initViewer() {
       if (remoteArtifactId) {
-        statusEl.textContent = '✦ RETRIEVING ARTIFACT FROM VAULT…';
-        mount.innerHTML = '<div class="mono" style="font-size: 0.8rem; color: var(--text-muted); padding: 3rem 0; text-align: center;">✦ Loading artifact…</div>';
+        statusEl.textContent = 'Fetching your artifact…';
+        mount.innerHTML = '<div class="mono" style="font-size: 0.8rem; color: var(--text-muted); padding: 3rem 0; text-align: center;">Loading…</div>';
 
         const remoteRes = await fetchArtifact(remoteArtifactId);
         if (remoteRes.success && remoteRes.artifact) {
-          activeFormat = remoteRes.artifact.format || activeFormat;
-          customBadge.style.display = 'inline-flex';
-          await loadAndRender(activeFormat, remoteRes.artifact.content);
+          activeFormat = knownFormat(remoteRes.artifact.format);
+          await renderShared(remoteRes.artifact.content);
         } else {
-          statusEl.textContent = '⚠ ARTIFACT NOT FOUND OR UNAVAILABLE — DISPLAYING SAMPLE';
           await loadAndRender(activeFormat, null);
+          showLoadWarning('⚠ ARTIFACT NOT FOUND OR UNAVAILABLE — DISPLAYING SAMPLE');
         }
       } else if (rawBase64Data) {
         const customDataPayload = decodePayload(rawBase64Data);
         if (customDataPayload) {
-          customBadge.style.display = 'inline-flex';
+          await renderShared(customDataPayload);
+        } else {
+          await loadAndRender(activeFormat, null);
+          showLoadWarning('⚠ THIS LINK IS DAMAGED — DISPLAYING SAMPLE');
         }
-        await loadAndRender(activeFormat, customDataPayload);
       } else {
         await loadAndRender(activeFormat, null);
       }

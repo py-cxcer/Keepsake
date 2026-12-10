@@ -52,15 +52,18 @@ export default async function handler(req, context) {
 
   try {
     const cleanUrl = supabaseUrl.replace(/\/+$/, '');
-    const endpoint = `${cleanUrl}/rest/v1/artifacts?id=eq.${encodeURIComponent(id)}&select=id,format,content,created_at,opened_at`;
+    // The table is not readable directly; this function returns only the requested row
+    const endpoint = `${cleanUrl}/rest/v1/rpc/get_artifact`;
 
     const response = await fetch(endpoint, {
-      method: 'GET',
+      method: 'POST',
       headers: {
         'apikey': supabaseKey,
         'Authorization': `Bearer ${supabaseKey}`,
+        'Content-Type': 'application/json',
         'Accept': 'application/json'
-      }
+      },
+      body: JSON.stringify({ target_id: id })
     });
 
     if (!response.ok) {
