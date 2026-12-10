@@ -21,25 +21,16 @@ ALTER TABLE public.artifacts ENABLE ROW LEVEL SECURITY;
 
 -- 3. Policy: Public INSERT
 -- Allows any anonymous or authenticated user to create a new keepsake artifact.
+DROP POLICY IF EXISTS "Allow public insert" ON public.artifacts;
 CREATE POLICY "Allow public insert"
 ON public.artifacts
 FOR INSERT
 TO anon, authenticated
 WITH CHECK (true);
 
--- 4. Policy: Public SELECT by ID
--- Allows any user with a specific artifact UUID to read that artifact row.
-CREATE POLICY "Allow public select by id"
-ON public.artifacts
-FOR SELECT
-TO anon, authenticated
-USING (true);
-
--- ==============================================================================
--- 5. Optional Strict Anti-Enumeration Function (RPC)
--- If you wish to guarantee that public users CANNOT query the table to list/browse
--- all artifacts via GET /rest/v1/artifacts, you can use this RPC function:
--- ==============================================================================
+-- 4. Read one artifact by ID
+-- There is no SELECT policy, so the table cannot be listed or browsed. Reading
+-- goes through this function, which needs the artifact's UUID.
 CREATE OR REPLACE FUNCTION public.get_artifact(target_id UUID)
 RETURNS SETOF public.artifacts
 LANGUAGE sql
@@ -48,3 +39,10 @@ SET search_path = public
 AS $$
     SELECT * FROM public.artifacts WHERE id = target_id LIMIT 1;
 $$;
+
+GRANT EXECUTE ON FUNCTION public.get_artifact(UUID) TO anon, authenticated;
+
+-- 5. Remove the old policy that allowed listing every row.
+-- On an existing database, run this only after the updated Netlify functions
+-- are deployed: the previous functions stop working without it.
+DROP POLICY IF EXISTS "Allow public select by id" ON public.artifacts;

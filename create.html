@@ -44,12 +44,6 @@
       vertical-align: baseline;
     }
 
-    .jukebox-code,
-    .jukebox-code[contenteditable="true"] {
-      white-space: nowrap !important;
-      display: inline-block;
-    }
-
     [contenteditable="true"]:hover {
       background-color: rgba(201, 24, 24, 0.06);
       border-bottom-color: var(--stamp-red);
@@ -59,6 +53,21 @@
       background-color: rgba(201, 24, 24, 0.09);
       border-bottom-color: var(--stamp-red);
       box-shadow: 0 1px 0 0 var(--stamp-red);
+    }
+
+    /* Editable text is inline by default; these two stack on the finished sleeve */
+    .vinyl-sleeve-title[contenteditable="true"],
+    .vinyl-sleeve-artist[contenteditable="true"] {
+      display: block;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Keep blanked fields clickable */
+    [contenteditable="true"]:empty {
+      min-width: 3rem;
+      min-height: 1.2em;
     }
 
     .vinyl-label-center [contenteditable="true"],
@@ -89,12 +98,26 @@
       max-width: 540px;
     }
 
+    @media (max-width: 640px) {
+      .format-tabs-row {
+        width: 100%;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+      }
+
+      .format-tab {
+        font-size: 0.75rem !important;
+        letter-spacing: 0.08em !important;
+        padding: 0.5rem 0.15rem !important;
+      }
+    }
+
     .edit-hint {
-      font-family: var(--font-typewriter);
-      font-size: 0.775rem;
-      letter-spacing: 0.18em;
-      color: var(--text-muted);
-      margin-top: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      margin-top: 0.6rem;
       text-align: center;
     }
 
@@ -179,32 +202,26 @@
     .draft-toolbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      max-width: 540px;
-      margin: 0.65rem auto 0.35rem;
-      padding: 0.35rem 0.75rem;
-      background: rgba(0, 0, 0, 0.02);
-      border: 1px dashed var(--border-field);
-      font-family: var(--font-typewriter);
-      box-sizing: border-box;
+      justify-content: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-top: -1.25rem;
+      font-family: var(--font-mono);
     }
 
     .draft-status-box {
       display: flex;
       align-items: center;
       gap: 0.45rem;
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
+      font-size: 0.85rem;
       color: var(--text-muted);
       transition: opacity 0.3s ease;
-      opacity: 0.85;
       user-select: none;
     }
 
     .draft-dot {
-      width: 6px;
-      height: 6px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--text-muted);
       transition: background-color 0.25s ease;
@@ -214,20 +231,11 @@
     .btn-clear-draft {
       background: transparent;
       border: none;
-      font-family: var(--font-typewriter);
-      font-size: 0.68rem;
-      letter-spacing: 0.1em;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
       color: var(--stamp-red);
       cursor: pointer;
-      padding: 0.15rem 0.4rem;
-      border-radius: 2px;
-      transition: background-color 0.15s ease, opacity 0.15s ease;
-      opacity: 0.85;
-    }
-
-    .btn-clear-draft:hover {
-      background: rgba(201, 24, 24, 0.08);
-      opacity: 1;
+      min-height: 36px;
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -288,30 +296,27 @@
   </header>
 
   <main class="page-layout">
-    <div style="text-align: center; margin-top: 1rem;">
-      <h1 class="hero-title" style="font-size: clamp(2.5rem, 5.5vw, 4rem); margin: 0.5rem 0 0.25rem;">
-        <span class="title-line-black">CRAFT YOUR</span>
-        <span class="title-line-red">PAPER ARTIFACT</span>
-      </h1>
-      <p class="edit-hint">✦ CLICK DIRECTLY ON ANY TEXT ON THE PAPER TO EDIT IN-PLACE ✦</p>
+    <div>
+      <h1 class="page-title">Craft your <span style="color: var(--stamp-red);">paper artifact</span></h1>
+      <p class="edit-hint">Click any text on the paper to change it.</p>
     </div>
 
     <!-- Format Switcher -->
-    <div class="format-tabs-row" style="justify-content: center;">
-      <button type="button" class="format-tab active" data-format="receipt">01. RECEIPT</button>
-      <button type="button" class="format-tab" data-format="ticket">02. TICKET</button>
-      <button type="button" class="format-tab" data-format="telegram">03. TELEGRAM</button>
-      <button type="button" class="format-tab" data-format="combined">04. MUSIC</button>
+    <div class="format-tabs-row">
+      <button type="button" class="format-tab active" data-format="receipt">Receipt</button>
+      <button type="button" class="format-tab" data-format="ticket">Ticket</button>
+      <button type="button" class="format-tab" data-format="telegram">Telegram</button>
+      <button type="button" class="format-tab" data-format="combined">Music</button>
     </div>
 
     <!-- Local Draft Autosave Status & Controls -->
     <div class="draft-toolbar">
       <div id="draft-status" class="draft-status-box">
         <span id="draft-status-dot" class="draft-dot"></span>
-        <span id="draft-status-text">AUTOSAVE ACTIVE</span>
+        <span id="draft-status-text">Autosave on</span>
       </div>
       <button type="button" id="btn-clear-draft" class="btn-clear-draft" title="Reset this format to default seed">
-        ↺ CLEAR DRAFT
+        Clear draft
       </button>
     </div>
 
@@ -321,17 +326,17 @@
 
       <!-- Vinyl Track Link Accessory Bar -->
       <div id="vinyl-track-bar"
-        style="display: none; width: 100%; max-width: 480px; margin-top: 1.25rem; padding: 0.85rem 1rem; background: rgba(0, 0, 0, 0.03); border: 1px dashed var(--border-field);">
+        style="display: none; width: 100%; max-width: 460px; margin-top: 1.5rem; padding: 0.85rem 1rem 1rem; background: var(--bg-card);">
         <label for="vinyl-track-input" class="mono bold"
-          style="display: block; font-size: 0.65rem; letter-spacing: 0.12em; color: var(--stamp-red); margin-bottom: 0.35rem;">
-          ♫ OPTIONAL: ATTACH SPOTIFY / YOUTUBE TRACK URL
+          style="display: block; margin-bottom: 0.5rem;">
+          Spotify or YouTube link (optional)
         </label>
         <input type="url" id="vinyl-track-input" class="share-link-input"
           style="background: #fff; color: #111; border-color: var(--border-field); margin: 0 0 0.25rem 0;"
           placeholder="https://open.spotify.com/track/... or https://youtu.be/...">
         <div id="vinyl-track-error" class="mono"
-          style="display: none; font-size: 0.65rem; color: var(--stamp-red); margin-top: 0.25rem;">
-          ⚠ Please enter a valid Spotify (spotify.com) or YouTube (youtube.com / youtu.be) URL, or leave blank.
+          style="display: none; font-size: 0.85rem; color: var(--stamp-red); margin-top: 0.4rem;">
+          Enter a Spotify or YouTube link, or leave this blank.
         </div>
       </div>
     </div>
@@ -363,13 +368,15 @@
   </main>
 
   <script type="module">
-    import { renderReceipt } from './src/formats/receipt.js?v=6';
-    import { renderTicket } from './src/formats/ticket.js?v=6';
-    import { renderTelegram } from './src/formats/telegram.js?v=6';
-    import { renderJukebox } from './src/formats/jukebox.js?v=6';
-    import { renderVinyl } from './src/formats/vinyl.js?v=6';
-    import { saveArtifactAsImage } from './src/components/save-image.js?v=6';
-    import { saveArtifact } from './src/data/api.js?v=6';
+    import { renderReceipt } from './src/formats/receipt.js?v=7';
+    import { renderTicket } from './src/formats/ticket.js?v=7';
+    import { renderTelegram } from './src/formats/telegram.js?v=7';
+    import { renderJukebox } from './src/formats/jukebox.js?v=7';
+    import { renderVinyl } from './src/formats/vinyl.js?v=7';
+    import { saveArtifactAsImage } from './src/components/save-image.js?v=7';
+    import { saveArtifact } from './src/data/api.js?v=7';
+    import { safeTrackUrl } from './src/components/safety.js?v=7';
+    import { createBarcode } from './src/components/barcode.js?v=7';
 
     let activeFormat = 'receipt';
     const mount = document.getElementById('paper-mount');
@@ -489,10 +496,7 @@
 
     function isValidTrackUrl(url) {
       if (!url || !url.trim()) return true; // Optional field
-      const clean = url.trim().toLowerCase();
-      const isUrl = clean.startsWith('http://') || clean.startsWith('https://');
-      const isMusicService = clean.includes('spotify.com') || clean.includes('youtube.com') || clean.includes('youtu.be');
-      return isUrl && isMusicService;
+      return safeTrackUrl(url) !== '';
     }
 
     // Local Draft Autosave Management (Isolated per format)
@@ -521,7 +525,7 @@
         localStorage.setItem(getDraftKey(format), JSON.stringify(data));
         if (showNotice) {
           const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          showDraftNotification(`DRAFT AUTOSAVED (${timeStr})`, '#10b981');
+          showDraftNotification(`Draft saved at ${timeStr}`, '#10b981');
         }
       } catch (e) {
         console.warn(`Failed to save draft for ${format}:`, e);
@@ -531,7 +535,7 @@
     function clearDraft(format) {
       try {
         localStorage.removeItem(getDraftKey(format));
-        showDraftNotification('DRAFT CLEARED - RESET TO DEFAULT', 'var(--stamp-red)');
+        showDraftNotification('Draft cleared', 'var(--stamp-red)');
         renderPaperEditor(format);
       } catch (e) {
         console.warn(`Failed to clear draft for ${format}:`, e);
@@ -550,7 +554,7 @@
 
       clearTimeout(statusNoticeTimer);
       statusNoticeTimer = setTimeout(() => {
-        if (label) label.textContent = 'AUTOSAVE ACTIVE';
+        if (label) label.textContent = 'Autosave on';
         if (dot) dot.style.background = 'var(--text-muted)';
         statusBox.style.opacity = '0.85';
       }, 3500);
@@ -593,7 +597,8 @@
         if (vinylTrackError) vinylTrackError.style.display = 'none';
       }
       if (format === 'combined' && vinylTrackInput) {
-        vinylTrackInput.value = data?.vinyl?.trackUrl || defaultData.vinyl.trackUrl || '';
+        // A saved draft with no track means the user removed it
+        vinylTrackInput.value = data?.vinyl ? (data.vinyl.trackUrl || '') : defaultData.vinyl.trackUrl;
       }
 
       if (format === 'receipt') {
@@ -614,6 +619,7 @@
 
         const jukeboxData = data?.jukebox || defaultData.jukebox;
         const vinylData = data?.vinyl || defaultData.vinyl;
+
 
         const jukeboxEl = renderJukebox(jukeboxData, { showGrip: false });
         const vinylEl = renderVinyl(vinylData, { showGrip: false });
@@ -677,6 +683,19 @@
       });
     }
 
+    // The jukebox and record word their side differently, so only the A/B letter is shared
+    function syncSideLetter(text, sourceEl) {
+      const match = text.match(/\b([AB])[ -]SIDE\b|\bSIDE[ -]([AB])\b/i);
+      if (!match) return;
+      const letter = (match[1] || match[2]).toUpperCase();
+      document.querySelectorAll('.jukebox-side, .vinyl-sleeve-side, .vinyl-disc-side').forEach(target => {
+        if (target === sourceEl) return;
+        const next = target.textContent.replace(/\b[AB]([ -]SIDE)\b|\b(SIDE[ -])[AB]\b/i,
+          (found, after, before) => (after ? letter + after : before + letter));
+        if (next !== target.textContent) target.textContent = next;
+      });
+    }
+
     function syncTicketPassenger(newText, sourceEl) {
       syncFields('.ticket-passenger, .ticket-stub-passenger', newText, sourceEl);
     }
@@ -729,6 +748,7 @@
             btnDel.onclick = (e) => {
               e.stopPropagation();
               row.remove();
+              hideShareCard();
               triggerAutosave();
             };
             row.appendChild(btnDel);
@@ -740,8 +760,7 @@
         if (totalEl) totalEl.contentEditable = 'true';
 
         // 5. Footer Note
-        const noteEl = paperEl.querySelector('.receipt-tear-slip > .mono')
-          || paperEl.querySelector('.mono.text-center');
+        const noteEl = paperEl.querySelector('.receipt-note');
         if (noteEl) noteEl.contentEditable = 'true';
 
         // 6. Barcode Digits
@@ -818,7 +837,7 @@
         if (gateSeatEl) {
           attachSync(gateSeatEl, (val, src) => {
             const parts = val.split('•').map(s => s.trim());
-            const seat = parts.length > 1 ? parts.slice(1).join(' • ') : parts[0];
+            const seat = parts.slice(1).join(' • ');
             syncTicketSeat(seat, src);
           });
         }
@@ -913,7 +932,12 @@
         const codeEl = paperEl.querySelector('.jukebox-code')
           || paperEl.querySelector('.paper-piece--primary span[style*="font-size: 2.75rem"]')
           || paperEl.querySelector('span[style*="font-size: 2.75rem"]');
-        if (codeEl) codeEl.contentEditable = 'true';
+        if (codeEl) {
+          attachSync(codeEl, (code) => {
+            const barcode = paperEl.querySelector('.barcode-placeholder');
+            barcode?.replaceWith(createBarcode('JUK-' + code.replace(/[^A-Za-z0-9]/g, ''), { height: 24, showDigits: true }));
+          });
+        }
 
         // 2. Artist Name
         const artistEl = paperEl.querySelector('.jukebox-artist') || paperEl.querySelector('h3.header-sans') || paperEl.querySelector('h3');
@@ -923,7 +947,7 @@
 
         // 3. Side / RPM Info
         const sideEl = paperEl.querySelector('.jukebox-side') || paperEl.querySelector('span[style*="letter-spacing: 0.12em"]');
-        if (sideEl) sideEl.contentEditable = 'true';
+        if (sideEl) attachSync(sideEl, syncSideLetter);
 
         // 4. Song Title
         const titleEl = paperEl.querySelector('.jukebox-title') || paperEl.querySelector('div[style*="font-size: 1.15rem"]');
@@ -964,7 +988,10 @@
           paperEl.querySelector('.vinyl-disc-side')
         ].filter(Boolean);
         sideEls.forEach(el => {
-          attachSync(el, (text, src) => syncFields('.vinyl-sleeve-side, .vinyl-disc-side', text, src));
+          attachSync(el, (text, src) => {
+            syncFields('.vinyl-sleeve-side, .vinyl-disc-side', text, src);
+            syncSideLetter(text, src);
+          });
         });
 
         // 4. Song Title (Sleeve bottom, small sleeve window label, larger revealed disc label)
@@ -1003,6 +1030,11 @@
       }
     }
 
+    // A link generated earlier no longer matches the paper once it is edited
+    function hideShareCard() {
+      shareCard.style.display = 'none';
+    }
+
     // Add item line on receipt
     btnAddItem.addEventListener('click', () => {
       const rowsContainer = mount.querySelector('.tear-piece--primary .paper-content div[style*="flex-direction: column"]')
@@ -1020,11 +1052,13 @@
         row.querySelector('.btn-delete-row').onclick = (e) => {
           e.stopPropagation();
           row.remove();
+          hideShareCard();
           triggerAutosave();
         };
         rowsContainer.appendChild(row);
         const labelEl = row.querySelector('.tabular-label');
         if (labelEl) labelEl.focus();
+        hideShareCard();
         triggerAutosave();
       }
     });
@@ -1050,41 +1084,60 @@
 
     // Real-time autosave listeners across all interactive inputs
     mount.addEventListener('input', triggerAutosave);
+    mount.addEventListener('input', hideShareCard);
     mount.addEventListener('keyup', triggerAutosave);
     mount.addEventListener('paste', triggerAutosave);
 
     const vinylTrackInputEl = document.getElementById('vinyl-track-input');
     if (vinylTrackInputEl) {
       vinylTrackInputEl.addEventListener('input', triggerAutosave);
+      vinylTrackInputEl.addEventListener('input', hideShareCard);
+      vinylTrackInputEl.addEventListener('input', () => {
+        const value = vinylTrackInputEl.value;
+        const url = safeTrackUrl(value);
+        const badge = mount.querySelector('.vinyl-track-badge');
+        const play = mount.querySelector('.vinyl-track-play');
+        if (badge) badge.style.display = url ? 'inline-flex' : 'none';
+        if (play) {
+          play.style.display = url ? 'block' : 'none';
+          play.querySelector('a').setAttribute('href', url || '#');
+        }
+        if (isValidTrackUrl(value)) document.getElementById('vinyl-track-error').style.display = 'none';
+      });
     }
 
     // Extract current edited data from DOM
     function scrapeEditedData() {
-      if (activeFormat === 'receipt') {
-        const title = mount.querySelector('h2.header-sans')?.textContent.trim() || 'PURAN DHAKA CHOTPOTI & CHA';
-        const headerDiv = mount.querySelector('.text-center');
-        const headerLines = headerDiv ? Array.from(headerDiv.querySelectorAll('.mono')).map(el => el.textContent.trim()) : [];
-        const subtitle = headerLines[0] || 'TABLE 4 • EVENING REGISTER';
-        const address = headerLines[1] || 'Nawabpur Road, Puran Dhaka\nDhaka-1100, Bangladesh';
-        const dateTime = headerLines[2] || '15 NOVEMBER 2024 • Dusk / 6:15 PM';
+      // A blank field stays blank; the fallback applies only when the element does not exist.
+      const read = (selector, fallback = '') => {
+        const el = mount.querySelector(selector);
+        return el ? el.textContent.trim() : fallback;
+      };
+      // innerText keeps line breaks
+      const readLines = (selector, fallback = '') => {
+        const el = mount.querySelector(selector);
+        return el ? el.innerText.trim() : fallback;
+      };
 
-        const dateParts = dateTime.split('•').map(s => s.trim());
-        const date = dateParts[0] || '15 NOVEMBER 2024';
-        const time = dateParts[1] || 'Dusk / 6:15 PM';
+      if (activeFormat === 'receipt') {
+        const title = read('h2.header-sans');
+        const subtitle = read('.receipt-subtitle');
+        const address = readLines('.receipt-address');
+        const [date = '', ...timeParts] = read('.receipt-datetime').split('•').map(s => s.trim());
+        const time = timeParts.join(' • ');
 
         const rows = [];
         mount.querySelectorAll('.tabular-row:not(.bold)').forEach(r => {
-          const label = r.querySelector('.tabular-label')?.textContent.trim();
-          const val = r.querySelector('.tabular-value')?.textContent.trim();
-          if (label || val) {
-            rows.push({ label: label || 'Item', value: val || '0.00' });
+          const label = r.querySelector('.tabular-label')?.textContent.trim() || '';
+          const value = r.querySelector('.tabular-value')?.textContent.trim() || '';
+          if (label || value) {
+            rows.push({ label, value });
           }
         });
 
-        const total = mount.querySelector('.tabular-row.bold .tabular-value')?.textContent.trim() || '290.00 TK';
-        const note = mount.querySelector('.receipt-tear-slip > .mono')?.innerText.trim()
-          || defaultData.receipt.footer.note;
-        const secret = mount.querySelector('.receipt-reveal-content .mono')?.innerText.trim() || '';
+        const total = read('.tabular-row.bold .tabular-value');
+        const note = readLines('.receipt-note');
+        const secret = readLines('.receipt-reveal-content .mono');
         const barcodeId = mount.querySelector('.barcode-digits')?.textContent.trim() || defaultData.receipt.id;
 
         return {
@@ -1096,45 +1149,31 @@
             date: date,
             time: time
           },
-          rows: rows.length > 0 ? rows : defaultData.receipt.rows,
+          rows: rows,
           footer: {
             total: total,
             note: note
           },
           tearReveal: {
             label: 'TEAR HERE FOR A SECRET',
-            hiddenContent: secret || defaultData.receipt.tearReveal.hiddenContent
+            hiddenContent: secret
           }
         };
       } else if (activeFormat === 'ticket') {
-        const org = mount.querySelector('.ticket-org')?.textContent.trim()
-          || mount.querySelector('.tear-piece--primary .mono.bold')?.textContent.trim()
-          || 'DHAKA MASS RAPID TRANSIT • LINE 6';
-        const eventTitle = mount.querySelector('.ticket-event-title')?.textContent.trim()
-          || mount.querySelector('.tear-piece--primary .header-sans')?.textContent.trim()
-          || 'EVENING COMMUTE & ADDA PASS';
-        const flight = mount.querySelector('.ticket-flight')?.textContent.trim()
-          || mount.querySelectorAll('.header-sans')[1]?.textContent.trim()
-          || 'MRT-06';
+        const org = read('.ticket-org');
+        const eventTitle = read('.ticket-event-title');
+        const flight = read('.ticket-flight');
+        const passenger = read('.ticket-passenger');
+        const from = read('.ticket-from');
+        const to = read('.ticket-to');
+        const date = read('.ticket-date');
+        const time = read('.ticket-time');
+        const fare = read('.ticket-fare');
 
-        const passenger = mount.querySelector('.ticket-passenger')?.textContent.trim()
-          || mount.querySelector('.ticket-stub-passenger')?.textContent.trim()
-          || 'XXXX';
-        const from = mount.querySelector('.ticket-from')?.textContent.trim() || 'XXXX';
-        const to = mount.querySelector('.ticket-to')?.textContent.trim() || 'XXXX';
+        const [gate = '', ...seatParts] = read('.ticket-gate-seat').split('•').map(s => s.trim());
+        const seat = seatParts.join(' • ');
 
-        const date = mount.querySelector('.ticket-date')?.textContent.trim() || 'FRIDAY';
-        const time = mount.querySelector('.ticket-time')?.textContent.trim() || '5:45 PM';
-        const gateSeat = mount.querySelector('.ticket-gate-seat')?.textContent.trim()
-          || 'Exit 2 (National Museum) • Coach 3 • Near the window';
-        const fare = mount.querySelector('.ticket-fare')?.textContent.trim() || 'SINGLE RIDE';
-
-        const gateParts = gateSeat.split('•').map(s => s.trim());
-        const gate = gateParts[0] || 'Exit 2 (National Museum)';
-        const seat = gateParts.length > 1 ? gateParts.slice(1).join(' • ') : 'Coach 3 • Near the window';
-
-        const confirmMsg = mount.querySelector('.ticket-confirm-tag .mono')?.textContent.trim()
-          || '✓ CONFIRMED: TEA AT SHAHBAGH AFTER THE COMMUTE';
+        const confirmMsg = readLines('.ticket-confirm-tag .mono');
 
         const barcodeId = mount.querySelector('.barcode-digits')?.textContent.trim()
           || `${flight}-${date}`;
@@ -1163,17 +1202,18 @@
           }
         };
       } else if (activeFormat === 'telegram') {
-        const service = mount.querySelector('div[style*="border: 2px solid"] .header-sans')?.textContent.trim() || 'EAST BENGAL TELEGRAPH & CABLE CO.';
+        const service = read('div[style*="border: 2px solid"] .header-sans');
 
         const originGrid = mount.querySelector('div[style*="grid-template-columns: 1fr 1fr"]');
-        const origin = originGrid?.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])')[0]?.textContent.trim() || 'PURAN DHAKA RELAY #4';
-        const date = originGrid?.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])')[1]?.textContent.trim() || '18-NOV-1968';
+        const originFields = originGrid?.querySelectorAll('.mono:not([style*="font-size: 0.6rem"])');
+        const origin = originFields?.[0]?.textContent.trim() ?? '';
+        const date = originFields?.[1]?.textContent.trim() ?? '';
 
-        const to = mount.querySelector('div[style*="margin-bottom: 0.75rem"] .mono:nth-child(2)')?.textContent.trim() || 'XXXX, ROAD 27, DHANMONDI, DHAKA';
-        const body = mount.querySelector('.telegram-message-box div')?.textContent.trim() || 'RAIN STOPPED NEAR CURZON STOP FOUND THAT OLD POETRY BOOK WE TALKED ABOUT STOP TEA AT 6 STOP';
+        const to = read('div[style*="margin-bottom: 0.75rem"] .mono:nth-child(2)');
+        const body = readLines('.telegram-message-box div');
 
-        const senderText = mount.querySelector('div[style*="justify-content: space-between"] .mono.bold')?.textContent.replace('SIGNED:', '').trim() || 'XXXX';
-        const secret = mount.querySelector('.telegram-hidden-cipher .mono')?.innerText.trim() || '';
+        const senderText = mount.querySelector('div[style*="justify-content: space-between"] .mono.bold')?.textContent.replace('SIGNED:', '').trim() ?? '';
+        const secret = readLines('.telegram-hidden-cipher .mono');
 
         return {
           id: 'TEL-DHAKA-' + date.replace(/[^A-Za-z0-9]/g, ''),
@@ -1187,23 +1227,16 @@
           body: body.toUpperCase(),
           pullTab: {
             label: 'TEAR CIPHER SEAL',
-            hiddenContent: secret || defaultData.telegram.pullTab.hiddenContent
+            hiddenContent: secret
           }
         };
       } else if (activeFormat === 'combined') {
         // Scrape Jukebox
-        const code = mount.querySelector('.jukebox-code')?.textContent.trim()
-          || mount.querySelector('.paper--jukebox span[style*="font-size: 2.75rem"]')?.textContent.trim() || 'B-7';
-        const artist = mount.querySelector('.jukebox-artist')?.textContent.trim()
-          || mount.querySelector('.paper--jukebox h3.header-sans')?.textContent.trim()
-          || mount.querySelector('.paper--jukebox h3')?.textContent.trim()
-          || mount.querySelector('.vinyl-sleeve-artist')?.textContent.trim() || 'ARNOB';
-        const side = mount.querySelector('.jukebox-side')?.textContent.trim()
-          || mount.querySelector('.paper--jukebox span[style*="letter-spacing: 0.12em"]')?.textContent.trim() || 'A-SIDE • 45 RPM • HI-FI';
-        const title = mount.querySelector('.jukebox-title')?.textContent.trim()
-          || mount.querySelector('.paper--jukebox div[style*="font-size: 1.15rem"]')?.textContent.trim()
-          || mount.querySelector('.vinyl-sleeve-title')?.textContent.trim() || 'SHE JE BOSHE ACHHE';
-        const secret = mount.querySelector('.jukebox-dedication-content .mono')?.innerText.trim() || '';
+        const code = read('.jukebox-code');
+        const artist = read('.jukebox-artist');
+        const side = read('.jukebox-side');
+        const title = read('.jukebox-title');
+        const secret = readLines('.jukebox-dedication-content .mono');
 
         const jukeboxData = {
           id: 'JUK-' + code.replace(/[^A-Za-z0-9]/g, ''),
@@ -1213,18 +1246,15 @@
           side: side,
           dedication: {
             label: 'TEAR FOR DEDICATION',
-            hiddenContent: secret || defaultData.jukebox.dedication.hiddenContent
+            hiddenContent: secret
           }
         };
 
         // Scrape Vinyl
-        const company = mount.querySelector('.vinyl-sleeve-company')?.textContent.trim()
-          || mount.querySelector('.paper--vinyl .header-sans')?.textContent.trim() || 'DHAKA GRAMOPHONE RECORDS';
-        const catalog = mount.querySelector('.vinyl-sleeve-catalog')?.textContent.trim()
-          || mount.querySelector('.paper--vinyl .text-right .header-sans')?.textContent.trim() || 'DHK-45-RPM';
-        const vinylSide = mount.querySelector('.vinyl-sleeve-side')?.textContent.trim()
-          || mount.querySelector('.paper--vinyl .text-right .mono')?.textContent.trim() || 'SIDE A • 45 RPM';
-        const vinylSecret = mount.querySelector('.vinyl-hidden-message-card .mono')?.innerText.trim() || '';
+        const company = read('.vinyl-sleeve-company');
+        const catalog = read('.vinyl-sleeve-catalog');
+        const vinylSide = read('.vinyl-sleeve-side');
+        const vinylSecret = readLines('.vinyl-hidden-message-card .mono');
         const trackUrl = document.getElementById('vinyl-track-input')?.value.trim() || '';
 
         // Unified shared artist & songTitle for combined flow
@@ -1235,12 +1265,9 @@
           catalog: catalog,
           side: vinylSide,
           company: company,
-          hiddenMessage: vinylSecret || defaultData.vinyl.hiddenMessage
+          hiddenMessage: vinylSecret,
+          trackUrl: trackUrl
         };
-
-        if (trackUrl) {
-          vinylData.trackUrl = trackUrl;
-        }
 
         return {
           jukebox: jukeboxData,
@@ -1336,8 +1363,8 @@
       btnSaveImageCreate.innerHTML = `<span class="save-image-icon save-image-spinner">◌</span> CAPTURING…`;
       btnSaveImageCreate.style.opacity = '0.7';
 
+      let stage = null;
       try {
-        let captureTarget = null;
         const filenameMap = {
           receipt: 'keepsake-receipt.png',
           ticket: 'keepsake-ticket.png',
@@ -1345,17 +1372,26 @@
           combined: 'keepsake-music.png'
         };
 
-        if (activeFormat === 'combined') {
-          captureTarget = mount.querySelector('.combined-music-stage');
-        } else {
-          captureTarget = mount.querySelector('.tearable-paper-container')
-            || mount.querySelector('.vinyl-interactive-container')
-            || mount.querySelector('.paper');
-        }
+        const data = scrapeEditedData();
+        stage = document.createElement('div');
+        stage.setAttribute('aria-hidden', 'true');
+        stage.inert = true;
+        stage.style.cssText = `position: fixed; left: -10000px; top: 0; width: ${mount.parentElement.clientWidth}px; display: flex; justify-content: center;`;
 
-        if (!captureTarget) {
-          throw new Error('No artifact found to capture');
+        let captureTarget;
+        if (activeFormat === 'receipt') {
+          captureTarget = renderReceipt(data);
+        } else if (activeFormat === 'ticket') {
+          captureTarget = renderTicket(data);
+        } else if (activeFormat === 'telegram') {
+          captureTarget = renderTelegram(data, { animate: false });
+        } else {
+          captureTarget = document.createElement('div');
+          captureTarget.className = 'combined-music-stage';
+          captureTarget.append(renderJukebox(data.jukebox), renderVinyl(data.vinyl));
         }
+        stage.appendChild(captureTarget);
+        document.body.appendChild(stage);
 
         const bgColor = activeFormat === 'combined' ? '#f3f2ee' : '#fdfdfc';
 
@@ -1369,6 +1405,7 @@
           btnSaveImageCreate.innerHTML = originalHtml;
         }, 2000);
       } finally {
+        stage?.remove();
         btnSaveImageCreate.disabled = false;
         btnSaveImageCreate.style.opacity = '';
         if (!btnSaveImageCreate.innerHTML.includes('FAILED')) {

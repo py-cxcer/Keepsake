@@ -7,6 +7,7 @@
  */
 
 import { sound } from '../audio/audio.js';
+import { esc } from './safety.js';
 
 /**
  * Generates an organic jagged SVG path string for realistic torn paper fibers.
@@ -140,9 +141,11 @@ export function createTearablePaper(options = {}) {
   // Interactive tear grip / tab
   const grip = document.createElement('div');
   grip.className = `tear-grip tear-grip--${orientation}`;
+  grip.tabIndex = 0;
+  grip.setAttribute('role', 'button');
   grip.innerHTML = `
     <span class="grip-arrow">✂</span>
-    <span class="grip-label mono">${tearLabel}</span>
+    <span class="grip-label mono">${esc(tearLabel)}</span>
   `;
   
   if (!showGrip) {
@@ -240,6 +243,8 @@ export function createTearablePaper(options = {}) {
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('touchmove', onPointerMove);
     window.addEventListener('touchend', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+    window.addEventListener('touchcancel', onPointerCancel);
   };
 
   const onPointerMove = (e) => {
@@ -259,14 +264,26 @@ export function createTearablePaper(options = {}) {
     updateTearVisuals(progress);
   };
 
-  const onPointerUp = () => {
-    if (!isDragging) return;
+  const stopDragging = () => {
     isDragging = false;
-
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
     window.removeEventListener('touchmove', onPointerMove);
     window.removeEventListener('touchend', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerCancel);
+    window.removeEventListener('touchcancel', onPointerCancel);
+  };
+
+  // The browser took over the gesture: put the stub back
+  const onPointerCancel = () => {
+    if (!isDragging) return;
+    stopDragging();
+    snapBack();
+  };
+
+  const onPointerUp = () => {
+    if (!isDragging) return;
+    stopDragging();
 
     pieceB.style.transition = 'transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.35s ease';
     grip.style.transition = 'opacity 0.25s ease';
@@ -341,6 +358,12 @@ export function createTearablePaper(options = {}) {
   // Attach pointer events to grip & detachable piece
   if (showGrip) {
     grip.addEventListener('pointerdown', onPointerDown);
+    grip.addEventListener('keydown', (e) => {
+      if (isTorn || (e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault();
+      pieceB.style.transition = 'transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.35s ease';
+      completeTear();
+    });
     pieceB.addEventListener('pointerdown', onPointerDown);
   }
 

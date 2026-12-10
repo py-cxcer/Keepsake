@@ -94,8 +94,9 @@ body::before {
 }
 
 .jukebox-code {
-  white-space: nowrap !important;
   display: inline-block;
+  max-width: 100%;
+  text-align: center;
 }
 
 .font-display {
@@ -254,7 +255,8 @@ body::before {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
 }
 
 .nav-brand {
@@ -295,6 +297,26 @@ body::before {
 .nav-item.active {
   color: var(--ink-black);
   border-bottom-color: var(--ink-black);
+}
+
+/* Page titles on the editor and viewer */
+.page-title {
+  font-family: var(--font-sans-condensed);
+  font-weight: 800;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.page-lead {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  text-align: center;
+  max-width: 46ch;
+  margin: 0.6rem auto 0;
 }
 
 /* ==========================================================================
@@ -426,6 +448,38 @@ body::before {
   user-select: none;
 }
 
+/* Artifact mounts must not grow wider than the screen */
+#artifact-mount,
+#paper-mount {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  /* stretching would give the paper a fixed height and shift its tear line */
+  align-items: flex-start;
+}
+
+/* White print on the red record labels (the text classes would paint it black) */
+.vinyl-sleeve-window .vinyl-window-title,
+.vinyl-label-center .mono,
+.vinyl-label-center .header-sans {
+  color: #fff;
+}
+
+/* A torn dedication strip swings down, so make room above the record sleeve */
+.combined-music-stage > .tearable-paper-container {
+  transition: margin-bottom 0.35s ease;
+}
+
+.combined-music-stage > .tearable-paper-container.is-torn {
+  margin-bottom: 7rem !important;
+}
+
+@media (max-width: 640px) {
+  .combined-music-stage > .tearable-paper-container.is-torn {
+    margin-bottom: 4.5rem !important;
+  }
+}
+
 /* Combined Music Stage (Vertical Stacking: Jukebox Strip on top, Vinyl below) */
 .combined-music-stage {
   display: flex;
@@ -517,53 +571,71 @@ body::before {
   box-sizing: border-box;
 }
 
-/* Background dotted leader running across line 1 */
-.tabular-row::before {
-  content: "";
-  position: absolute;
-  top: 1.05em;
-  left: 0;
-  right: 0;
-  border-bottom: 1.5px dotted var(--ink-rule);
-  opacity: 0.55;
-  z-index: 1;
-}
-
+/* Label, dotted leader, value. The leader is its own element, so the text needs
+   no background and no white boxes show on the paper. */
 .tabular-label {
-  position: relative;
-  z-index: 2;
-  background: var(--paper-bg);
+  flex: 0 1 auto;
+  min-width: 0;
   padding-right: 6px;
-  max-width: calc(100% - 90px);
-  word-break: break-word;
-  overflow-wrap: break-word;
 }
 
-/* Hidden in DOM layout since leader is rendered as background pseudo-element */
 .tabular-leader {
-  display: none;
+  flex: 1 1 12px;
+  min-width: 12px;
+  height: 1.05em;
+  border-bottom: 1.5px dotted rgba(34, 30, 26, 0.55);
 }
 
 .tabular-value {
-  position: relative;
-  z-index: 2;
-  background: var(--paper-bg);
-  padding-left: 6px;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   min-width: 65px;
+  max-width: 45%;
+  padding-left: 6px;
   text-align: right;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  align-self: flex-start;
-}
-
-/* Total / Summary Row */
-.tabular-row.bold .tabular-label {
-  max-width: calc(100% - 105px);
 }
 
 .tabular-row.bold .tabular-value {
   min-width: 85px;
+}
+
+/* Long words wrap inside the paper instead of running off it */
+.paper,
+.vinyl-hidden-message-card,
+.vinyl-label-center,
+.tear-status-indicator {
+  overflow-wrap: anywhere;
+}
+
+/* Browsers give editable text its own wrapping rule, which would override the above */
+.paper [contenteditable="true"],
+.vinyl-hidden-message-card [contenteditable="true"],
+.vinyl-label-center [contenteditable="true"] {
+  overflow-wrap: anywhere;
+}
+
+/* The flight badge and catalog corner may not push past the paper's edge */
+.paper--ticket .text-right,
+.paper--vinyl .text-right {
+  max-width: 40%;
+}
+
+.tear-grip {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* The round record label has fixed room, so very long names are cut off there.
+   The sleeve still shows them in full. */
+.vinyl-disc-company,
+.vinyl-disc-title,
+.vinyl-disc-artist,
+.vinyl-disc-side {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 120px;
+  overflow: hidden;
 }
 
 /* Barcode Placeholder Area */
@@ -700,6 +772,29 @@ body::before {
   border-top: 1px dashed rgba(0, 0, 0, 0.15);
 }
 
+/* Horizontal Telegram Sizing */
+.tearable-paper-container.paper--telegram .tear-piece--primary {
+  padding: 2.25rem 2rem 1.6rem;
+}
+
+.tearable-paper-container.paper--telegram .tear-piece--detachable {
+  padding: 1.5rem 2rem 1.75rem;
+}
+
+@media (max-width: 640px) {
+  .tearable-paper-container.paper--telegram .tear-piece--primary,
+  .tearable-paper-container.paper--telegram .tear-piece--detachable {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+}
+
+/* Tighter spacing so the company name stays on one line inside the margin */
+.paper--telegram div[style*="border: 2px solid"] .header-sans {
+  letter-spacing: 0.07em !important;
+  text-wrap: balance;
+}
+
 /* Perforation Boundary & Draggable Grip */
 .perforation-boundary {
   position: relative;
@@ -785,6 +880,25 @@ body::before {
   z-index: 20;
   transition: transform 0.15s ease, background-color 0.15s ease;
   user-select: none;
+  touch-action: none;
+}
+
+.tearable-paper-container.tearable--horizontal .tear-piece--primary {
+  padding-bottom: 1.6rem !important;
+}
+
+.tearable-paper-container.tearable--horizontal .tear-piece--detachable {
+  padding-top: 1.5rem !important;
+}
+
+/* .mono would otherwise paint the label dark on the dark grip */
+.tear-grip .grip-label {
+  color: inherit;
+}
+
+.tear-grip:focus-visible {
+  outline: 2px solid var(--stamp-red);
+  outline-offset: 3px;
 }
 
 .tear-grip:hover {
@@ -992,5 +1106,143 @@ body::before {
     width: 100% !important;
     max-width: 100% !important;
     box-sizing: border-box !important;
+  }
+}
+
+/* ==========================================================================
+   Layout tidy-up: ticket, telegram and music
+   ========================================================================== */
+
+/* The two torn pieces are the paper. Without this the wrapper draws a ghost
+   sheet behind them and below short ones. */
+.tearable-paper-container::before,
+.tearable-paper-container::after {
+  display: none !important;
+}
+
+.tearable-paper-container {
+  min-height: 0 !important;
+}
+
+/* Ticket: give the long gate / seat text the wide column and align the rows */
+.paper--ticket div[style*="grid-template-columns: 1.8fr 1.1fr 1.1fr"] {
+  grid-template-columns: 1fr 1.35fr 1.15fr !important;
+}
+
+.paper--ticket div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] {
+  grid-template-columns: 0.7fr 0.75fr 1.6fr 1.2fr !important;
+  align-items: start !important;
+}
+
+.paper--ticket .ticket-event-title {
+  text-wrap: balance;
+}
+
+.paper--ticket .tear-piece--detachable .paper-content,
+.paper--ticket .ticket-stub-slip {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+/* Vertical perforation runs the full height, with the grip lying along it */
+.perforation-boundary--vertical {
+  height: auto;
+  align-self: stretch;
+}
+
+.tear-grip--vertical {
+  writing-mode: vertical-rl;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  padding: 0.75rem 0.25rem;
+}
+
+/* Music: bring the title strip closer to the sleeve's width */
+.combined-music-stage .paper--jukebox {
+  width: 460px;
+}
+
+/* Names that fit on a line of their own should move down, not split mid-word */
+.paper--jukebox div[style*="align-items: baseline"] {
+  flex-wrap: wrap;
+  column-gap: 0.6rem;
+}
+
+.paper--vinyl .text-right {
+  flex-shrink: 0;
+  max-width: 45%;
+}
+
+@media (max-width: 640px) {
+  /* Phones: the ticket reads top to bottom, with the stub underneath */
+  .tearable--vertical.paper--ticket .tearable-inner-wrapper {
+    flex-direction: column;
+  }
+
+  .tearable--vertical.paper--ticket .tear-piece--primary {
+    flex: 0 0 auto !important;
+    padding: 1.25rem 1rem 1.75rem !important;
+  }
+
+  .tearable--vertical.paper--ticket .tear-piece--detachable {
+    border-left: none;
+    padding: 1.75rem 1rem 1.25rem !important;
+  }
+
+  .tearable--vertical.paper--ticket .perforation-boundary--vertical {
+    width: 100%;
+    height: 2px;
+    margin: -1px 0;
+    border-right: none;
+    border-bottom: 2px dashed rgba(24, 24, 27, 0.4);
+  }
+
+  .tearable--vertical.paper--ticket .perforation-boundary::before {
+    top: -5px;
+    left: -6px;
+  }
+
+  .tearable--vertical.paper--ticket .perforation-boundary::after {
+    top: -5px;
+    bottom: auto;
+    left: auto;
+    right: -6px;
+  }
+
+  .tear-grip--vertical {
+    writing-mode: horizontal-tb;
+    padding: 0.25rem 0.65rem;
+  }
+
+  /* the torn stub drops downward, so the page never scrolls sideways */
+  .tearable--vertical.paper--ticket.is-torn .tear-piece--detachable {
+    transform: translate3d(0, 36px, 0) rotate(3deg) !important;
+  }
+
+  .paper--ticket div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] {
+    grid-template-columns: 1fr 1fr 1.2fr !important;
+    row-gap: 0.75rem !important;
+  }
+
+  .paper--ticket div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] > div:nth-child(3) {
+    grid-column: 1 / -1;
+    order: 1;
+  }
+
+  .action-toolbar {
+    width: 100%;
+    max-width: 360px;
+    gap: 0.5rem !important;
+  }
+
+  .action-toolbar .btn {
+    flex: 1 1 9rem;
+    padding: 0.5rem !important;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }

@@ -13,6 +13,20 @@ const CORS_HEADERS = {
 const ALLOWED_FORMATS = ['receipt', 'ticket', 'telegram', 'jukebox', 'vinyl', 'combined'];
 const MAX_PAYLOAD_BYTES = 250 * 1024; // 250 KB limit to prevent abuse
 
+// Keys that hold a nested object; `rows` holds a list; every other value is text
+const OBJECT_KEYS = ['header', 'fields', 'footer', 'stub', 'tearReveal', 'pullTab', 'dedication', 'jukebox', 'vinyl'];
+
+const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+function isValidContent(content, depth = 0) {
+  if (!isPlainObject(content) || depth > 3) return false;
+  return Object.entries(content).every(([key, value]) => {
+    if (key === 'rows') return Array.isArray(value) && value.every(row => isValidContent(row, depth + 1));
+    if (OBJECT_KEYS.includes(key)) return isValidContent(value, depth + 1);
+    return typeof value === 'string';
+  });
+}
+
 export default async function handler(req, context) {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
@@ -50,7 +64,7 @@ export default async function handler(req, context) {
     });
   }
 
-  if (bodyText.length > MAX_PAYLOAD_BYTES) {
+  if (new TextEncoder().encode(bodyText).length > MAX_PAYLOAD_BYTES) {
     return new Response(JSON.stringify({ error: 'Payload size exceeds allowable limit.' }), {
       status: 413,
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
@@ -76,7 +90,7 @@ export default async function handler(req, context) {
     );
   }
 
-  if (!content || typeof content !== 'object') {
+  if (!isValidContent(content)) {
     return new Response(JSON.stringify({ error: 'Missing or invalid content payload.' }), {
       status: 400,
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
@@ -87,15 +101,19 @@ export default async function handler(req, context) {
     const cleanUrl = supabaseUrl.replace(/\/+$/, '');
     const endpoint = `${cleanUrl}/rest/v1/artifacts`;
 
+    // The id is made here because the database does not let this key read rows back
+    const id = crypto.randomUUID();
+
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'apikey': supabaseKey,
         'Authorization': `Bearer ${supabaseKey}`,
         'Content-Type': 'application/json',
-        'Prefer': 'return=representation'
+        'Prefer': 'return=minimal'
       },
       body: JSON.stringify({
+        id: id,
         format: format,
         content: content
       })
@@ -110,23 +128,8 @@ export default async function handler(req, context) {
       );
     }
 
-    const insertedRows = await response.json();
-    if (!Array.isArray(insertedRows) || insertedRows.length === 0) {
-      return new Response(
-        JSON.stringify({ error: 'No row returned from database insert.' }),
-        { status: 500, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const createdRecord = insertedRows[0];
-
     return new Response(
-      JSON.stringify({
-        success: true,
-        id: createdRecord.id,
-        format: createdRecord.format,
-        created_at: createdRecord.created_at
-      }),
+      JSON.stringify({ success: true, id: id, format: format }),
       {
         status: 201,
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }

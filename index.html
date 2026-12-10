@@ -9,112 +9,111 @@
   <link rel="stylesheet" href="src/styles/shared.css">
   <style>
     body {
-      background-color: var(--bg-page);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      margin: 0;
-      padding: 0;
       overflow-x: hidden;
     }
 
-    .hero-container {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
+    .hero {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 3rem;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      max-width: 780px;
-      margin: auto;
-      padding: 2rem 1.5rem;
     }
 
-    /* Punchy High-Impact Title */
     .hero-title {
       font-family: var(--font-sans-condensed);
       font-weight: 900;
-      font-size: clamp(3.75rem, 8.5vw, 6.75rem);
+      font-size: clamp(2.75rem, 6vw, 5.25rem);
       line-height: 0.92;
       text-transform: uppercase;
-      letter-spacing: 0.01em;
-      margin: 0 0 2rem 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      margin-bottom: 1.75rem;
     }
 
-    .title-line-black {
-      color: #0e0e10;
+    .hero-title span {
       display: block;
-    }
-
-    .title-line-red {
-      color: #c91818;
-      display: block;
-      margin-top: 0.15em;
-    }
-
-    /* Narrative Lead */
-    .hero-description {
-      font-family: var(--font-mono);
-      font-size: clamp(0.9rem, 1.8vw, 1.025rem);
-      line-height: 1.65;
-      color: #3f3f46;
-      max-width: 580px;
-      margin: 0 auto 2.5rem;
-      text-wrap: balance;
-    }
-
-    /* Action Buttons */
-    .button-group {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      font-family: var(--font-mono);
-      font-size: 0.825rem;
-      font-weight: 700;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      text-decoration: none;
-      padding: 0.95rem 1.85rem;
-      border-radius: 0px;
-      transition: all 0.15s ease;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       white-space: nowrap;
     }
 
-    .btn-solid {
-      background-color: #0c0c0e;
-      color: #ffffff;
-      border: 1px solid #0c0c0e;
+    .title-line-red {
+      color: var(--stamp-red);
     }
 
-    .btn-solid:hover {
-      background-color: #27272a;
-      border-color: #27272a;
-      transform: translateY(-1px);
+    .hero-description {
+      font-size: 1.125rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 44ch;
+      margin-bottom: 2rem;
     }
 
-    .btn-outline {
-      background-color: transparent;
-      color: #0c0c0e;
-      border: 1px solid #c8c5bc;
+    .button-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
     }
 
-    .btn-outline:hover {
-      background-color: rgba(0, 0, 0, 0.04);
-      border-color: #0c0c0e;
-      transform: translateY(-1px);
+    /* A real artifact the visitor can tear */
+    .hero-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
+
+    #sample-mount {
+      min-height: 560px;
+      max-width: 100%;
+      rotate: 2.5deg;
+    }
+
+    #sample-mount > * {
+      animation: feed 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .sample-note {
+      margin-top: 3.5rem;
+      font-size: 1rem;
+      color: var(--ink-secondary);
+      text-align: center;
+    }
+
+    @keyframes feed {
+      from {
+        opacity: 0;
+        translate: 0 -28px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        text-align: center;
+        padding-top: 1.5rem;
+      }
+
+      .hero-title {
+        font-size: clamp(2.75rem, 11vw, 5.25rem);
+      }
+
+      .hero-description {
+        margin-inline: auto;
+      }
+
+      .button-group {
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #sample-mount > * {
+        animation: none;
+      }
     }
   </style>
 </head>
@@ -144,22 +143,45 @@
     </nav>
   </header>
 
-  <main class="hero-container">
-    <h1 class="hero-title">
-      <span class="title-line-black">PRINT YOUR WORDS</span>
-      <span class="title-line-red">ON PAPER</span>
-    </h1>
+  <main class="hero">
+    <div>
+      <h1 class="hero-title">
+        <span>Print your words</span>
+        <span class="title-line-red">on paper</span>
+      </h1>
 
-    <p class="hero-description">
-      Keepsake turns a personal message or music into an interactive
-      paper artifact that the reader tears open to reveal.
-    </p>
+      <p class="hero-description">
+        Keepsake turns a personal message or music into an interactive
+        paper artifact that the reader tears open to reveal.
+      </p>
 
-    <div class="button-group">
-      <a href="create.html" class="btn btn-solid">MAKE ONE</a>
-      <a href="view.html" class="btn btn-outline">SEE AN EXAMPLE</a>
+      <div class="button-group">
+        <a href="create.html" class="btn btn-solid">Make one</a>
+        <a href="view.html" class="btn btn-outline">See an example</a>
+      </div>
+    </div>
+
+    <div class="hero-stage">
+      <div id="sample-mount"></div>
+      <p id="sample-note" class="sample-note" aria-live="polite"></p>
     </div>
   </main>
+
+  <script type="module">
+    import { renderReceipt } from './src/formats/receipt.js?v=7';
+
+    const note = document.getElementById('sample-note');
+    try {
+      const response = await fetch('./src/data/receipt-example.json');
+      const data = await response.json();
+      document.getElementById('sample-mount').appendChild(renderReceipt(data, {
+        onReveal: () => { note.textContent = 'That is how yours will open.'; }
+      }));
+      note.textContent = 'Try it: tear this one open.';
+    } catch (err) {
+      console.warn('Sample receipt unavailable:', err);
+    }
+  </script>
 </body>
 
 </html>

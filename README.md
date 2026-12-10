@@ -43,10 +43,11 @@ hidden slip free to read what was written underneath.
 The whole project leans on a small, reusable core: one shared paper
 texture system, one shared tear and reveal interaction, one shared way of
 generating a barcode, reused across every format instead of rebuilt each
-time. Sharing works without needing an account or a server holding onto
-your data, since the content lives inside the link itself. The goal was
-always to keep this light and honest, not heavy with infrastructure it
-does not need.
+time. Sharing needs no account. When the database is set up, the content
+of an artifact is stored in Supabase and the link carries only its ID, so
+anyone who has the link can read it. If saving is unavailable, the content
+is carried inside the link itself instead. The goal was always to keep
+this light and honest, not heavy with infrastructure it does not need.
 
 ## A small hope
 
