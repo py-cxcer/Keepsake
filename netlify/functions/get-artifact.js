@@ -1,6 +1,6 @@
 /**
  * Netlify Function: get-artifact
- * Handles GET requests to retrieve a keepsake artifact by UUID from Supabase.
+ * Handles GET requests to retrieve a keepsake artifact by its short code or UUID from Supabase.
  * Keeps Supabase URL and anon keys completely private on the server.
  */
 
@@ -11,6 +11,16 @@ const CORS_HEADERS = {
 };
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const CODE_REGEX = /^[a-km-np-z2-9]{10}$/;
+
+// A time capsule's letter stays on the server until its date. While sealed, only
+// the outside of the envelope is sent. The server's clock decides, not the reader's.
+function sealCapsule(content) {
+  const msLeft = Date.parse(content.openAt) - Date.now();
+  if (!(msLeft > 0)) return { ...content, locked: false };
+  const { id, title, to, from, openAt, tearReveal } = content;
+  return { id, title, to, from, openAt, tearReveal: { label: tearReveal?.label }, locked: true, msLeft };
+}
 
 export default async function handler(req, context) {
   // Handle CORS preflight
@@ -43,7 +53,9 @@ export default async function handler(req, context) {
   const requestUrl = new URL(req.url);
   const id = requestUrl.searchParams.get('id');
 
-  if (!id || !UUID_REGEX.test(id)) {
+  const isCode = CODE_REGEX.test(id || '');
+
+  if (!isCode && !UUID_REGEX.test(id || '')) {
     return new Response(
       JSON.stringify({ error: 'Invalid or missing artifact ID parameter.' }),
       { status: 400, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
@@ -53,7 +65,8 @@ export default async function handler(req, context) {
   try {
     const cleanUrl = supabaseUrl.replace(/\/+$/, '');
     // The table is not readable directly; this function returns only the requested row
-    const endpoint = `${cleanUrl}/rest/v1/rpc/get_artifact`;
+    // Links made before short codes carry the UUID
+    const endpoint = `${cleanUrl}/rest/v1/rpc/${isCode ? 'get_artifact_by_code' : 'get_artifact'}`;
 
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -63,7 +76,7 @@ export default async function handler(req, context) {
         'Content-Type': 'application/json',
         'Accept': 'application/json'
       },
-      body: JSON.stringify({ target_id: id })
+      body: JSON.stringify(isCode ? { target_code: id } : { target_id: id })
     });
 
     if (!response.ok) {
@@ -84,6 +97,7 @@ export default async function handler(req, context) {
     }
 
     const artifact = rows[0];
+    const content = artifact.format === 'capsule' ? sealCapsule(artifact.content) : artifact.content;
 
     return new Response(
       JSON.stringify({
@@ -91,7 +105,7 @@ export default async function handler(req, context) {
         artifact: {
           id: artifact.id,
           format: artifact.format,
-          content: artifact.content,
+          content,
           created_at: artifact.created_at,
           opened_at: artifact.opened_at
         }
@@ -101,7 +115,8 @@ export default async function handler(req, context) {
         headers: {
           ...CORS_HEADERS,
           'Content-Type': 'application/json',
-          'Cache-Control': 'public, max-age=60, s-maxage=300'
+          // A cached "sealed" answer would outlast the seal
+          'Cache-Control': content.locked ? 'no-store' : 'public, max-age=60, s-maxage=300'
         }
       }
     );

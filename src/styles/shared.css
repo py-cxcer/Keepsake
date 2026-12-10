@@ -1218,7 +1218,7 @@ body::before {
 
   /* the torn stub drops downward, so the page never scrolls sideways */
   .tearable--vertical.paper--ticket.is-torn .tear-piece--detachable {
-    transform: translate3d(0, 36px, 0) rotate(3deg) !important;
+    transform: translate3d(0, 36px, 0) rotate(1.2deg) !important;
   }
 
   .paper--ticket div[style*="grid-template-columns: 1fr 1fr 1fr 1.3fr"] {
@@ -1244,5 +1244,120 @@ body::before {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+}
+
+/* ==========================================================================
+   Time capsule
+   ========================================================================== */
+.tearable-paper-container.paper--capsule {
+  width: 420px;
+  max-width: 100%;
+}
+
+.tearable-paper-container.paper--capsule .tear-piece--primary {
+  padding: 1.75rem 1.6rem 1.5rem;
+  text-align: center;
+}
+
+.tearable-paper-container.paper--capsule .tear-piece--detachable {
+  padding: 1.5rem 1.6rem 1.35rem;
+}
+
+.capsule-banner {
+  border: 2px solid var(--ink-black);
+  padding: 0.5rem 0.6rem;
+}
+
+.capsule-banner-title {
+  font-size: 1.5rem;
+  letter-spacing: 0.18em;
+  line-height: 1;
+}
+
+.capsule-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--ink-faint);
+}
+
+.capsule-title {
+  font-size: 1.4rem;
+  line-height: 1.15;
+  margin: 1.1rem 0 0.9rem;
+}
+
+.capsule-names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  border-top: 1px dotted rgba(0, 0, 0, 0.3);
+  border-bottom: 1px dotted rgba(0, 0, 0, 0.3);
+  padding: 0.55rem 0;
+  font-size: 0.85rem;
+}
+
+.capsule-stamp {
+  display: inline-block;
+  margin-top: 1.1rem;
+  padding: 0.45rem 0.9rem;
+  border: 2px solid var(--stamp-red);
+  transform: rotate(-2deg);
+}
+
+.capsule-stamp .capsule-label,
+.capsule-date {
+  color: var(--stamp-red);
+}
+
+.capsule-date {
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+}
+
+.capsule-countdown {
+  margin-top: 0.9rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.capsule-letter {
+  margin-bottom: 0.85rem;
+  padding: 0.75rem;
+  background: rgba(201, 24, 24, 0.06);
+  border: 1px dashed var(--stamp-red);
+  text-align: center;
+}
+
+.capsule-letter-text {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--stamp-red);
+  white-space: pre-line;
+}
+
+.paper--capsule .capsule-title {
+  margin: 1.1rem 0 0.9rem !important;
+}
+
+/* Room for the torn strip, so it does not cover the status line */
+.tearable-paper-container.paper--capsule.is-torn {
+  margin-bottom: 6rem;
+}
+
+/* Very narrow phones: keep the long button inside the screen */
+@media (max-width: 360px) {
+  .recipient-cta-section .btn {
+    max-width: 100%;
+    padding-inline: 0.5rem !important;
+    letter-spacing: 0.08em;
+  }
+}
+
+/* Phones: torn stubs and the spun record may hang past the edge, but must not scroll the page */
+@media (max-width: 640px) {
+  .page-layout {
+    overflow-x: clip;
   }
 }

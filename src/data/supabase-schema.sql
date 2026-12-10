@@ -46,3 +46,22 @@ GRANT EXECUTE ON FUNCTION public.get_artifact(UUID) TO anon, authenticated;
 -- On an existing database, run this only after the updated Netlify functions
 -- are deployed: the previous functions stop working without it.
 DROP POLICY IF EXISTS "Allow public select by id" ON public.artifacts;
+
+-- 6. Short links
+-- Share links carry this 10-character code instead of the UUID. Until this has
+-- been run, new links keep using the UUID.
+ALTER TABLE public.artifacts ADD COLUMN IF NOT EXISTS short_code TEXT UNIQUE;
+
+CREATE OR REPLACE FUNCTION public.get_artifact_by_code(target_code TEXT)
+RETURNS SETOF public.artifacts
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT * FROM public.artifacts WHERE short_code = target_code LIMIT 1;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.get_artifact_by_code(TEXT) TO anon, authenticated;
+
+-- Make the API see the new column and function straight away
+NOTIFY pgrst, 'reload schema';

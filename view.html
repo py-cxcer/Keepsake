@@ -199,11 +199,12 @@
     import { renderTelegram } from './src/formats/telegram.js?v=7';
     import { renderJukebox } from './src/formats/jukebox.js?v=7';
     import { renderVinyl } from './src/formats/vinyl.js?v=7';
+    import { renderCapsule, formatOpenDate } from './src/formats/capsule.js?v=7';
     import { saveArtifactAsImage } from './src/components/save-image.js?v=7';
     import { fetchArtifact } from './src/data/api.js?v=7';
 
     const urlParams = new URLSearchParams(window.location.search);
-    const FORMATS = ['receipt', 'ticket', 'telegram', 'jukebox', 'vinyl', 'combined'];
+    const FORMATS = ['receipt', 'ticket', 'telegram', 'jukebox', 'vinyl', 'combined', 'capsule'];
     const knownFormat = format => (FORMATS.includes(format) ? format : 'receipt');
     let activeFormat = knownFormat(urlParams.get('format'));
     const rawBase64Data = urlParams.get('data');
@@ -371,6 +372,31 @@
           });
           mount.appendChild(currentArtifactEl);
         }
+      } else if (format === 'capsule') {
+        let data = customData;
+        if (!data) {
+          try {
+            const response = await fetch('./src/data/capsule-example.json');
+            data = await response.json();
+          } catch (err) {
+            console.error('Failed to load capsule fallback data:', err);
+          }
+        }
+
+        if (data) {
+          currentArtifactEl = renderCapsule(data, {
+            onReveal: () => {
+              statusEl.textContent = '✓ SEAL BROKEN: YOUR LETTER IS OPEN!';
+              statusEl.classList.add('revealed');
+            },
+            onTimeUp: () => openCapsule(data)
+          });
+          mount.appendChild(currentArtifactEl);
+          if (currentArtifactEl.isSealed) {
+            statusEl.textContent = `Sealed until ${formatOpenDate(data.openAt)}`;
+            document.getElementById('page-lead').textContent = 'This one is still sealed. Keep the link and come back.';
+          }
+        }
       } else if (format === 'combined') {
         let jukeboxData = customData?.jukebox || null;
         let vinylData = customData?.vinyl || null;
@@ -443,6 +469,20 @@
       }
     }
 
+    // The countdown ended: fetch the letter the server has been holding
+    async function openCapsule(data) {
+      if (!remoteArtifactId) {
+        await loadAndRender('capsule', { ...data, locked: false });
+        return;
+      }
+      const result = await fetchArtifact(remoteArtifactId);
+      if (result.success && result.artifact && !result.artifact.content.locked) {
+        await renderShared(result.artifact.content);
+      } else {
+        setTimeout(() => openCapsule(data), 5000);
+      }
+    }
+
     // Replay Teletype Animation button
     btnReplay.addEventListener('click', () => {
       if (activeFormat === 'telegram' && currentTelegramData) {
@@ -461,11 +501,12 @@
 
     // Reset button
     document.getElementById('btn-reset').addEventListener('click', () => {
-      if (currentArtifactEl && typeof currentArtifactEl.resetTear === 'function') {
+      // A sealed capsule has nothing to re-fold, and its status shows the date
+      if (currentArtifactEl && !currentArtifactEl.isSealed && typeof currentArtifactEl.resetTear === 'function') {
         currentArtifactEl.resetTear();
         statusEl.textContent = 'Something is hidden inside';
         statusEl.classList.remove('revealed');
-        const revealEl = currentArtifactEl.querySelector('.receipt-reveal-content, .telegram-hidden-cipher, .ticket-confirm-tag, .jukebox-dedication-content, .vinyl-hidden-message-card');
+        const revealEl = currentArtifactEl.querySelector('.receipt-reveal-content, .telegram-hidden-cipher, .ticket-confirm-tag, .jukebox-dedication-content, .vinyl-hidden-message-card, .capsule-letter');
         if (revealEl) {
           revealEl.style.display = 'none';
         }
@@ -495,7 +536,8 @@
           telegram: 'keepsake-telegram.png',
           jukebox: 'keepsake-jukebox.png',
           vinyl: 'keepsake-vinyl.png',
-          combined: 'keepsake-music.png'
+          combined: 'keepsake-music.png',
+          capsule: 'keepsake-capsule.png'
         };
 
         if (activeFormat === 'combined') {

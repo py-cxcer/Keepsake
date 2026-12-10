@@ -101,8 +101,9 @@
     @media (max-width: 640px) {
       .format-tabs-row {
         width: 100%;
-        flex-wrap: nowrap;
-        justify-content: space-between;
+        flex-wrap: wrap;
+        justify-content: center;
+        column-gap: 1rem;
       }
 
       .format-tab {
@@ -307,6 +308,7 @@
       <button type="button" class="format-tab" data-format="ticket">Ticket</button>
       <button type="button" class="format-tab" data-format="telegram">Telegram</button>
       <button type="button" class="format-tab" data-format="combined">Music</button>
+      <button type="button" class="format-tab" data-format="capsule">Capsule</button>
     </div>
 
     <!-- Local Draft Autosave Status & Controls -->
@@ -341,6 +343,18 @@
       </div>
     </div>
 
+    <!-- Time capsule opening date -->
+    <div id="capsule-bar"
+      style="display: none; width: 100%; max-width: 420px; padding: 0.85rem 1rem 1rem; background: var(--bg-card);">
+      <label for="capsule-date-input" class="mono bold" style="display: block; margin-bottom: 0.5rem;">
+        Opens on
+      </label>
+      <input type="datetime-local" id="capsule-date-input" class="share-link-input"
+        style="background: #fff; color: #111; border-color: var(--border-field); margin: 0;">
+      <div id="capsule-error" class="mono" role="alert"
+        style="display: none; font-size: 0.85rem; color: var(--stamp-red); margin-top: 0.4rem;"></div>
+    </div>
+
     <!-- Action Toolbar -->
     <div class="editor-toolbar">
       <button type="button" id="btn-add-item" class="btn btn-outline" style="flex: 1;">+ ADD LINE ITEM</button>
@@ -359,6 +373,8 @@
       <input type="text" id="share-url-output" class="share-link-input" readonly>
 
       <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <button type="button" id="btn-share-link" class="btn btn-solid"
+          style="display: none; background: #fff; color: #000; flex: 1;">SHARE</button>
         <button type="button" id="btn-copy-link" class="btn btn-solid"
           style="background: #fff; color: #000; flex: 1;">COPY LINK</button>
         <a href="#" id="btn-open-link" class="btn btn-outline" style="border-color: #52525b; color: #fff; flex: 1;"
@@ -373,6 +389,7 @@
     import { renderTelegram } from './src/formats/telegram.js?v=7';
     import { renderJukebox } from './src/formats/jukebox.js?v=7';
     import { renderVinyl } from './src/formats/vinyl.js?v=7';
+    import { renderCapsule, formatOpenDate } from './src/formats/capsule.js?v=7';
     import { saveArtifactAsImage } from './src/components/save-image.js?v=7';
     import { saveArtifact } from './src/data/api.js?v=7';
     import { safeTrackUrl } from './src/components/safety.js?v=7';
@@ -386,6 +403,23 @@
     const shareUrlInput = document.getElementById('share-url-output');
     const btnCopy = document.getElementById('btn-copy-link');
     const btnOpen = document.getElementById('btn-open-link');
+
+    // One-tap sharing through the device's share sheet, where the browser has one.
+    // Share then takes the main button style and Copy steps back.
+    const btnShare = document.getElementById('btn-share-link');
+    if (navigator.share) {
+      btnShare.style.display = '';
+      btnCopy.classList.replace('btn-solid', 'btn-outline');
+      Object.assign(btnCopy.style, { background: 'transparent', color: '#fff', borderColor: '#52525b' });
+      btnShare.addEventListener('click', async () => {
+        try {
+          await navigator.share({ title: 'A keepsake for you', url: shareUrlInput.value });
+        } catch (err) {
+          // AbortError means the sender closed the sheet
+          if (err.name !== 'AbortError') btnCopy.click();
+        }
+      });
+    }
 
     // Robust URL-safe UTF-8 Base64 encoder
     function encodePayload(obj) {
@@ -491,8 +525,45 @@
         company: 'DHAKA GRAMOPHONE RECORDS',
         trackUrl: 'https://open.spotify.com/track/1g1iF9zlzJUpVDTUaCOpp1?si=21b63b896ad34d8a',
         hiddenMessage: '★ SLEEVE NOTE ★\nThe acoustic recording from 2005. Play it on the quiet walk home.'
+      },
+      capsule: {
+        id: 'CAP-DHK-01',
+        title: 'OPEN THIS ON YOUR BIRTHDAY',
+        to: 'XXXX',
+        from: 'XXXX',
+        openAt: nextWeek(),
+        tearReveal: {
+          label: 'BREAK THE SEAL',
+          hiddenContent: '★ SEALED LETTER ★\nI wrote this a week early so you would know I was already thinking of you.'
+        }
       }
     };
+
+    // A week from now at 9 in the morning
+    function nextWeek() {
+      const date = new Date();
+      date.setDate(date.getDate() + 7);
+      date.setHours(9, 0, 0, 0);
+      return date.toISOString();
+    }
+
+    // The date field works in local time without a zone
+    function toDateInput(iso) {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return '';
+      return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
+
+    function fromDateInput(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+    }
+
+    function showCapsuleError(text) {
+      const box = document.getElementById('capsule-error');
+      box.textContent = text;
+      box.style.display = text ? 'block' : 'none';
+    }
 
     function isValidTrackUrl(url) {
       if (!url || !url.trim()) return true; // Optional field
@@ -613,6 +684,10 @@
         const paperEl = renderTelegram(data, { animate: false, showGrip: false });
         makePaperEditable(paperEl, 'telegram');
         mount.appendChild(paperEl);
+      } else if (format === 'capsule') {
+        const paperEl = renderCapsule(data, { showGrip: false });
+        makePaperEditable(paperEl, 'capsule');
+        mount.appendChild(paperEl);
       } else if (format === 'combined') {
         const combinedStage = document.createElement('div');
         combinedStage.className = 'combined-music-stage';
@@ -630,6 +705,14 @@
         combinedStage.appendChild(jukeboxEl);
         combinedStage.appendChild(vinylEl);
         mount.appendChild(combinedStage);
+      }
+
+      document.getElementById('capsule-bar').style.display = format === 'capsule' ? 'block' : 'none';
+      showCapsuleError('');
+      if (format === 'capsule') {
+        const dateInput = document.getElementById('capsule-date-input');
+        dateInput.value = toDateInput(data.openAt);
+        dateInput.min = toDateInput(new Date().toISOString());
       }
 
       // Update clear button tooltip
@@ -721,7 +804,17 @@
     }
 
     function makePaperEditable(paperEl, format) {
-      if (format === 'receipt') {
+      if (format === 'capsule') {
+        paperEl.querySelectorAll('.capsule-title, .capsule-to, .capsule-from')
+          .forEach(el => { el.contentEditable = 'true'; });
+        const box = paperEl.querySelector('.capsule-letter');
+        box.style.display = 'block';
+        const badge = document.createElement('span');
+        badge.className = 'secret-builder-badge';
+        badge.textContent = '★ SEALED LETTER (HIDDEN UNTIL THE DATE) ★';
+        box.prepend(badge);
+        box.querySelector('.capsule-letter-text').contentEditable = 'true';
+      } else if (format === 'receipt') {
         // 1. Title
         const titleEl = paperEl.querySelector('h2.header-sans');
         if (titleEl) titleEl.contentEditable = 'true';
@@ -1035,6 +1128,14 @@
       shareCard.style.display = 'none';
     }
 
+    document.getElementById('capsule-date-input').addEventListener('input', event => {
+      const stamp = mount.querySelector('.capsule-date');
+      if (stamp) stamp.textContent = formatOpenDate(fromDateInput(event.target.value));
+      showCapsuleError('');
+      hideShareCard();
+      triggerAutosave();
+    });
+
     // Add item line on receipt
     btnAddItem.addEventListener('click', () => {
       const rowsContainer = mount.querySelector('.tear-piece--primary .paper-content div[style*="flex-direction: column"]')
@@ -1230,6 +1331,18 @@
             hiddenContent: secret
           }
         };
+      } else if (activeFormat === 'capsule') {
+        return {
+          id: defaultData.capsule.id,
+          title: read('.capsule-title'),
+          to: read('.capsule-to'),
+          from: read('.capsule-from'),
+          openAt: fromDateInput(document.getElementById('capsule-date-input').value),
+          tearReveal: {
+            label: 'BREAK THE SEAL',
+            hiddenContent: readLines('.capsule-letter-text')
+          }
+        };
       } else if (activeFormat === 'combined') {
         // Scrape Jukebox
         const code = read('.jukebox-code');
@@ -1292,6 +1405,16 @@
         }
       }
 
+      if (activeFormat === 'capsule') {
+        const openAt = fromDateInput(document.getElementById('capsule-date-input').value);
+        if (!openAt || new Date(openAt) <= new Date()) {
+          showCapsuleError('Pick a date and time in the future.');
+          document.getElementById('capsule-date-input').focus();
+          return;
+        }
+        showCapsuleError('');
+      }
+
       const originalBtnText = btnGenerate.textContent;
       btnGenerate.disabled = true;
       btnGenerate.textContent = '✦ GENERATING LINK…';
@@ -1320,6 +1443,11 @@
         if (saveResult && saveResult.success && saveResult.id) {
           // Short clean shareable link
           shareUrl = `${window.location.origin}${viewPath}?id=${encodeURIComponent(saveResult.id)}`;
+        } else if (activeFormat === 'capsule') {
+          // A link that carries the letter inside it could be read early, so there is no fallback
+          showCapsuleError('Could not seal the capsule. Check your connection and try again.');
+          shareCard.style.display = 'none';
+          return;
         } else {
           // Fallback: full base64 data encoding in URL
           const encodedData = encodePayload(data);
@@ -1369,7 +1497,8 @@
           receipt: 'keepsake-receipt.png',
           ticket: 'keepsake-ticket.png',
           telegram: 'keepsake-telegram.png',
-          combined: 'keepsake-music.png'
+          combined: 'keepsake-music.png',
+          capsule: 'keepsake-capsule.png'
         };
 
         const data = scrapeEditedData();
@@ -1385,6 +1514,8 @@
           captureTarget = renderTicket(data);
         } else if (activeFormat === 'telegram') {
           captureTarget = renderTelegram(data, { animate: false });
+        } else if (activeFormat === 'capsule') {
+          captureTarget = renderCapsule(data);
         } else {
           captureTarget = document.createElement('div');
           captureTarget.className = 'combined-music-stage';
