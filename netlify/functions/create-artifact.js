@@ -10,11 +10,16 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 
-const ALLOWED_FORMATS = ['receipt', 'ticket', 'telegram', 'jukebox', 'vinyl', 'combined'];
+const ALLOWED_FORMATS = ['receipt', 'ticket', 'telegram', 'jukebox', 'vinyl', 'combined', 'capsule'];
 const MAX_PAYLOAD_BYTES = 250 * 1024; // 250 KB limit to prevent abuse
 
 // Keys that hold a nested object; `rows` holds a list; every other value is text
 const OBJECT_KEYS = ['header', 'fields', 'footer', 'stub', 'tearReveal', 'pullTab', 'dedication', 'jukebox', 'vinyl'];
+
+// Short link code: no look-alike characters, and 32 of them so every byte maps evenly.
+// Ten characters is far too many to guess.
+const CODE_ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
+const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), byte => CODE_ALPHABET[byte % 32]).join('');
 
 const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -97,6 +102,14 @@ export default async function handler(req, context) {
     });
   }
 
+  // Without a readable date a capsule could not be kept sealed
+  if (format === 'capsule' && Number.isNaN(Date.parse(content.openAt))) {
+    return new Response(JSON.stringify({ error: 'A capsule needs a valid opening date.' }), {
+      status: 400,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
+    });
+  }
+
   try {
     const cleanUrl = supabaseUrl.replace(/\/+$/, '');
     const endpoint = `${cleanUrl}/rest/v1/artifacts`;
@@ -104,7 +117,7 @@ export default async function handler(req, context) {
     // The id is made here because the database does not let this key read rows back
     const id = crypto.randomUUID();
 
-    const response = await fetch(endpoint, {
+    const insert = row => fetch(endpoint, {
       method: 'POST',
       headers: {
         'apikey': supabaseKey,
@@ -112,15 +125,21 @@ export default async function handler(req, context) {
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
       },
-      body: JSON.stringify({
-        id: id,
-        format: format,
-        content: content
-      })
+      body: JSON.stringify(row)
     });
 
+    let linkId = makeCode();
+    let response = await insert({ id, short_code: linkId, format, content });
+    let errText = response.ok ? '' : await response.text();
+
+    // A database without the short_code column yet (section 6 of the schema) keeps the long id
+    if (!response.ok && errText.includes('short_code')) {
+      linkId = id;
+      response = await insert({ id, format, content });
+      errText = response.ok ? '' : await response.text();
+    }
+
     if (!response.ok) {
-      const errText = await response.text();
       console.error('Supabase insert error:', response.status, errText);
       return new Response(
         JSON.stringify({ error: 'Failed to persist artifact to database.' }),
@@ -129,7 +148,7 @@ export default async function handler(req, context) {
     }
 
     return new Response(
-      JSON.stringify({ success: true, id: id, format: format }),
+      JSON.stringify({ success: true, id: linkId, format: format }),
       {
         status: 201,
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }

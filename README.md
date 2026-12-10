@@ -38,6 +38,10 @@ interact with the real thing: tearing a perforated edge to accept an
 invitation, sliding a record out of its sleeve to hear a song, pulling a
 hidden slip free to read what was written underneath.
 
+There is also a time capsule: a letter that stays sealed until a date you
+choose. Until then the server does not send the letter at all, so it
+needs the database to be set up.
+
 ## Why it is built this way
 
 The whole project leans on a small, reusable core: one shared paper
